@@ -465,18 +465,22 @@ MorandiGarden
 下面演示 Astro Paper 使用的三类 Shiki transformer：代码行高亮、代码增删标记和单词高亮。
 
 ```ts file=src/theme/highlighting.ts
-/* [!code highlight:2] */
+/* [!code highlight:3] */
 export const codeHighlighter = "Shiki";
 export const annotationEngine = "@shikijs/transformers";
+export const transformerCount = 3;
 
 const oldRenderer = "highlight.js"; // [!code --]
+const oldPlugin = "legacy-highlighter"; // [!code --]
 const newRenderer = "Shiki"; // [!code ++]
+const newPlugin = "@shikijs/transformers"; // [!code ++]
+const newTheme = "min-light + night-owl"; // [!code ++]
 
 /* [!code word:Shiki] */
 export const renderer = "Shiki";
 ```
 
-- `[!code highlight:3]`：高亮标记注释后面的三行。
+- `[!code highlight:3]`：高亮标记注释后面的三行（本例恰好高亮三行）。
 - `[!code ++]` / `[!code --]`：标记新增行和删除行，渲染时隐藏标记注释。
 - `[!code word:Shiki]`：高亮后续代码中匹配的单词。
 - 围栏元数据 `file=...`：在代码框顶部显示文件名。
