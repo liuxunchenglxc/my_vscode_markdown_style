@@ -359,10 +359,26 @@ async function main() {
     }
 
     console.log("Editor-selection marker check passed: " + JSON.stringify(markerReport));
+    await page.locator(".selection-marker-probe").first().scrollIntoViewIfNeeded();
     await page.screenshot({
-      path: join(screenshotsDir, "selection-marker.png"),
+      path: join(screenshotsDir, "selection-marker-dark.png"),
       fullPage: false,
       animations: "disabled",
+    });
+
+    await page.evaluate(() => {
+      document.body.classList.remove("vscode-dark");
+      document.body.classList.add("vscode-light");
+    });
+    await page.screenshot({
+      path: join(screenshotsDir, "selection-marker-light.png"),
+      fullPage: false,
+      animations: "disabled",
+    });
+
+    await page.evaluate(() => {
+      document.querySelectorAll(".selection-marker-probe").forEach((element) => element.remove());
+      document.body.classList.remove("vscode-light", "vscode-dark", "showEditorSelection");
     });
 
     await page.pdf({
