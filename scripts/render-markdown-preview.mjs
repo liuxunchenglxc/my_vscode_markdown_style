@@ -55,7 +55,7 @@ function extractFrontmatter(source) {
   return {
     // Match VS Code's current native frontmatter DOM: table.frontmatter > tbody > tr > th + td.
     frontmatter: rows
-      ? '<table class="frontmatter" title="Frontmatter"><tbody>' + rows + "</tbody></table>\\n"
+      ? '<table class="frontmatter" title="Frontmatter"><tbody>' + rows + "</tbody></table>\n"
       : "",
     markdown: source.slice(match[0].length),
     title,
@@ -192,6 +192,7 @@ async function main() {
   const darkPdfPath = join(outputDir, "test-preview-dark.pdf");
   const darkHtml = html
     .replace("./assets/morandi-vscode.css", "./assets/morandi-dark-vscode.css")
+    .replace('<meta name="color-scheme" content="light">', '<meta name="color-scheme" content="dark">')
     .replace('<body class="vscode-body"', '<body class="vscode-body vscode-dark"');
   await writeFile(htmlPath, html, "utf8");
   await writeFile(darkHtmlPath, darkHtml, "utf8");
