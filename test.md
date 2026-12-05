@@ -236,7 +236,7 @@ SupercalifragilisticexpialidociousAndExtremelyLongUnbrokenTextForTestingOverflow
 
 # 06. Code Highlighting — 代码高亮
 
-！问题：虽然我不知道为什么你会陷入highlight.js的思考，但是，我这次明确给你一个参考：Astro Paper。https://astro-paper-ain.pages.dev/posts/my-setup/setup/ 这里面就有好多应用的样例。比如：第一个代码框的源码是：
+！问题：参考 Astro Paper 的 Shiki 代码标注功能，使用 `[!code highlight:3]`、`[!code ++]`、`[!code --]` 等标记；示例还包含 `file=src/styles/typography.css` 文件名元数据。浏览器渲染需要完整支持这些标记。如果不再使用 highlight.js，请移除依赖及无用的自动检测功能。
 
 ```css file=src/styles/typography.css
 @plugin "@tailwindcss/typography";
@@ -264,7 +264,7 @@ SupercalifragilisticexpialidociousAndExtremelyLongUnbrokenTextForTestingOverflow
 
 当然，如果压根没有用highlight.js，请移除它。移除任何你自己以为的但其实不必要的未使用的组件。
 
-！解决：GPT?
+！解决：浏览器渲染已切换为 **Shiki 4.6.0**，并采用 Astro Paper 使用的 **@shikijs/transformers 4.6.0**。已启用 `transformerNotationHighlight`、`transformerNotationDiff({ matchAlgorithm: "v3" })` 和 `transformerNotationWordHighlight`，支持 `[!code highlight]` / `[!code highlight:3]`、`[!code ++]` / `[!code --]` 以及 `[!code word:...]`；带有 `file=...` 的围栏会生成独立文件名栏。Shiki 使用 `min-light` / `night-owl` 双主题，CSS 通过 `--shiki-light` / `--shiki-dark` 切换浅色/暗色 token 颜色。项目不再安装或调用 highlight.js，旧的 `auto` 自动检测示例也已移除。两份 CSS 中仍保留 `.hljs-*` 选择器，它们用于 VS Code 原生 Markdown Preview 输出的 token 类，与浏览器端 Shiki 运行时无关。
 
 ## 6.1 Python
 
@@ -490,19 +490,26 @@ MorandiGarden
 
 ---
 
-## 6.10 自动识别代码语言
+## 6.10 更多 Shiki 标记
 
-当代码来源没有可靠的语言标签时，可以显式使用 `auto`，让浏览器端 highlight.js 根据代码内容猜测语言。自动识别是可选模式；普通的无语言围栏仍按纯文本显示，避免把日志或普通文本误判为源码。
+下面演示 Astro Paper 使用的三类 Shiki transformer：代码行高亮、代码增删标记和单词高亮。
 
-```auto
-const answer = 42;
+```ts file=src/theme/highlighting.ts
+/* [!code highlight:2] */
+export const codeHighlighter = "Shiki";
+export const annotationEngine = "@shikijs/transformers";
 
-function greet(name) {
-  return `Hello, ${name}!`;
-}
+const oldRenderer = "highlight.js"; // [!code --]
+const newRenderer = "Shiki"; // [!code ++]
 
-console.log(greet("MorandiGarden"));
+/* [!code word:Shiki] */
+export const renderer = "Shiki";
 ```
+
+- `[!code highlight:3]`：高亮标记注释后面的三行。
+- `[!code ++]` / `[!code --]`：标记新增行和删除行，渲染时隐藏标记注释。
+- `[!code word:Shiki]`：高亮后续代码中匹配的单词。
+- 围栏元数据 `file=...`：在代码框顶部显示文件名。
 
 ## 6.11 行内重点与提示框
 
@@ -581,9 +588,9 @@ $$
 
 # 08. Mermaid — 流程图
 
-！问题：现在 VS Code 渲染的流程图里面的文字偏上，是没有居中好，还是。。。css被干扰了？
+！问题：现在 VS Code 渲染的流程图里面的文字偏上，是没有居中好，还是。。。CSS 被干扰了？
 
-！解决：GPT？
+！解决：已针对 Mermaid SVG 的 `foreignObject` 内容容器和 `.nodeLabel` 增加显式 Flex 居中布局：外层容器使用 `align-items: center`、`justify-content: center`，节点标签自身也使用水平/垂直居中，段落文本统一 `text-align: center`。之前只调整字体与行高，仍依赖 Mermaid 默认的 table-cell/vertical-align 布局；VS Code 主题样式或其预览容器可能改变该布局，导致文字在节点框里偏上。现在通过明确的布局规则覆盖该默认行为，并在浏览器回归测试中测量文字范围相对于 foreignObject 的垂直中心偏差，浅色/暗色都要求不超过 4px。
 
 ## 8.1 普通流程图
 
@@ -743,9 +750,12 @@ https://github.com/liuxunchenglxc/my_vscode_markdown_style/blob/main/morandi-vsc
 | Links | PASS |
 | Inline Code | PASS |
 | Code Blocks | PASS |
-| Syntax Highlighting | PASS（highlight.js 显式语言 / auto） |
+| Syntax Highlighting | PASS（Shiki / 双主题） |
+| Astro Paper 代码行标记（highlight / diff / word） | PASS（浏览器 DOM） |
+| 文件名元数据栏 | PASS（浏览器 DOM / 截图） |
 | 行内高亮与 [!HIGHLIGHT] / GFM Callout | PASS（浏览器测试） |
 | Mermaid 字体尺寸 / 行高 / 字形下伸部 | PASS（浅色 / 暗色浏览器计算样式） |
+| Mermaid 节点文字水平 / 垂直居中 | PASS（foreignObject 几何测量） |
 | Nested Lists | PASS |
 | Task Lists | PASS |
 | Blockquotes | PASS |

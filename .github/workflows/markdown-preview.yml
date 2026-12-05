@@ -66,7 +66,7 @@ jobs:
             printf '%s\n' '- 暗色预览：test-preview-dark.html / test-preview-dark.pdf'
             printf '%s\n' '- CSS：morandi-vscode.css / morandi-dark-vscode.css'
             printf '%s\n' '- Artifact：test-md-preview'
-            printf '%s\n' '- 截图：screenshots/（Front Matter、整页、列表、代码、公式、Mermaid、图片、自定义 TOC、当前行标记；浅色和暗色）'
+            printf '%s\n' '- 截图：screenshots/（Front Matter、整页、列表、Shiki 代码标注/文件名栏、公式、Mermaid、图片、自定义 TOC、当前行标记；浅色和暗色）'
             printf '%s\n' ''
             printf '%s\n' '在当前 Actions 运行页面的 Artifacts 区域下载 test-md-preview，解压后可分别查看浅色、暗色 HTML / PDF 和 PNG 截图。'
           } >> "$GITHUB_STEP_SUMMARY"
