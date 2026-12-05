@@ -4,18 +4,6 @@ author: CSS Visual Regression Test
 date: 2026-12-06
 ---
 
-！问题：上面这个宽度拉满。
-
-！解决：已将新版 VS Code 的 `table.frontmatter` 设置为 `width: 100%` 和 `table-layout: fixed`，让 YAML 元数据表格铺满预览内容区域。CSS 和 Actions 浏览器预览使用同一宽度规则，并在构建时检查表格宽度与正文内容宽度一致。
-
-！问题：`Markdown All in One: Create Table of Contents` 这个列表太呆了。VSCode的md能内嵌js吗？如果不能，是不是浏览器渲染可以加入针对`[TOC]`标签的渲染，然后你模仿`Original theme: https://github.com/Kitsunee-CN/MorandiGarden`这个仓库硬生生渲染出来一个目录出来？这样css里面就放样式，js把`[TOC]`置换成html代码就行了，js与css分离。不知道是否可行。后面大不了我用浏览器渲染出PDF，不用VSCode插件了。或者VSCode插件有更牛B的目录？我不知道，你自己看着弄吧。
-
-！解决：已在浏览器渲染脚本中实现仓库自己的 `[TOC]` 标记。脚本从 Markdown 标题 token 提取 H1–H6、使用标题锚点建立层级树，再把独立一行的 `[TOC]` 转换为 `.md-toc` HTML；所有视觉样式只写在两份 CSS 中，JS 只负责生成结构。该功能用于 Actions 生成的 HTML/PDF，不依赖 Markdown All in One 生成的呆板列表。VS Code 原生 Markdown Preview 出于安全原因禁止脚本执行，因此不会运行这段转换；在 VS Code 中 `[TOC]` 会作为普通文本显示。若要在原生预览里使用真正的 `[TOC]` 语法，可安装 Markdown Preview Enhanced（`shd101wyy.markdown-preview-enhanced`），其内置 `[TOC]` 和侧边目录；不过它使用自己的预览引擎。另一个轻量选择 Better Markdown Preview 提供 H1–H3 动态目录侧栏。
-
-！问题：暗色主题这个墨绿色背景太草了，一股二战头盔风。背景就弄成浅色背景的明度对立色。你看浅色背景就非常接近白色（虽然我不知道是不是#FFFFFF），所以暗色背景也应该接近黑色对吧。
-
-！解决：暗色主题页面背景已调整为接近黑色的中性 `#141414`，不再使用带明显绿色调的墨绿色。正文表面、代码块、引用块、表格和 Front Matter 一并改为中性炭灰色；原有棕、豆绿、灰紫、蓝灰和玫瑰色只保留在标题、链接及少量强调元素中。
-
 # MorandiGarden
 ## Markdown Style Showcase
 
@@ -247,6 +235,10 @@ SupercalifragilisticexpialidociousAndExtremelyLongUnbrokenTextForTestingOverflow
 ---
 
 # 06. Code Highlighting — 代码高亮
+
+！问题：类似 [!highlight] 什么的，是个啥标记来着？我记得js有这个库。不知道VSCode有没有。不管VSCode有没有，你能不能给浏览器渲染弄上？
+
+！解决：GPT？
 
 ## 6.1 Python
 
@@ -534,9 +526,9 @@ $$
 
 # 08. Mermaid — 流程图
 
-！问题：这个浅色主题修一下，现在VSCode渲染的黑黢黢的。借助莫兰迪颜色，弄一个浅色的流程图，菱形一个颜色，矩形一个颜色，还有啥块来着？反正你自己看着弄。顺带把成果同步到暗色主题。但是啊，我发现VSCode渲染的颜色和你在浏览器中渲染的颜色不一样。这个暗色主题颜色和浅色主题一样也是黑黢黢的。是不是VSCode的DOM不一样？当然，浏览器渲染你给我弄好，将来我还打算用浏览器渲染弄其他的事情呢。你重新查一下VSCode的渲染DOM，应该是你写的css没有应用到VSCode上。
+！问题：现在有一个更加离谱的问题。VSCode渲染的流程图字体和大小与浏览器渲染的不一样。VSCode这个字体偏大，而且第二行字母的下半截显示不出来（被截断了）。当然，颜色是OK的。
 
-！解决：已重新核对 VS Code 内置 `Mermaid Markdown Features` 的源码。它将 Mermaid 代码围栏渲染为 `pre[style="all: unset"] > div.mermaid`，再由扩展包装成 `.mermaid-wrapper > .mermaid-content > .mermaid`；决定 SVG 配色的不是 `.mermaid` 背景 CSS，而是扩展从 `:root` 读取的 `--vscode-editor-background`、`--vscode-editorWidget-background`、`--vscode-input-background`、`--vscode-textBlockQuote-background` 和图表颜色等变量。现在浅色 CSS 与暗色 CSS 都显式提供这些变量：浅色矩形使用豆绿、菱形使用暖沙色、圆形/椭圆使用灰紫色；暗色矩形使用炭灰、菱形使用暖灰棕、圆形/椭圆使用灰紫色。浏览器渲染脚本也逐项读取同一组 CSS 变量，按 VS Code 的 `theme: base` 与 `themeVariables` 映射生成 SVG，不再为浏览器单独写一套颜色。VS Code 中请保持 `markdown-mermaid.lightModeTheme` 和 `markdown-mermaid.darkModeTheme` 均为 `vscode`（默认值），内置扩展才会采用这组变量。
+！解决：GPT？
 
 ## 8.1 普通流程图
 
