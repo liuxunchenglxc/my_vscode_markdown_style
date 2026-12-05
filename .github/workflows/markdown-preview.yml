@@ -59,11 +59,11 @@ jobs:
       - name: 写入运行摘要
         run: |
           {
-            echo "## Markdown 样式预览已生成"
-            echo
-            echo "- HTML：`test-preview.html`"
-            echo "- PDF：`test-preview.pdf`"
-            echo "- Artifact：`test-md-preview`"
-            echo
-            echo "在当前 Actions 运行页面的 Artifacts 区域下载 `test-md-preview`，解压后即可打开 HTML 或 PDF。"
+            printf '%s\n' '## Markdown 样式预览已生成'
+            printf '%s\n' ''
+            printf '%s\n' '- HTML：test-preview.html'
+            printf '%s\n' '- PDF：test-preview.pdf'
+            printf '%s\n' '- Artifact：test-md-preview'
+            printf '%s\n' ''
+            printf '%s\n' '在当前 Actions 运行页面的 Artifacts 区域下载 test-md-preview，解压后即可打开 HTML 或 PDF。'
           } >> "$GITHUB_STEP_SUMMARY"
