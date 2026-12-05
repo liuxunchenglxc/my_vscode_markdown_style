@@ -822,7 +822,21 @@ async function main() {
       });
     }
 
-    const calloutHeading = page.locator(".markdown-body h2").filter({ hasText: "6.11 行内重点与提示框" }).first();
+const shikiHeading = page.locator(".markdown-body h2").filter({ hasText: "6.10 更多 Shiki 标记" }).first();
+    if (!(await shikiHeading.count())) throw new Error("Shiki annotation showcase heading not found.");
+    await shikiHeading.evaluate((element) => {
+      window.scrollTo({
+        top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - 18),
+        behavior: "instant",
+      });
+    });
+    await page.screenshot({
+      path: join(screenshotsDir, "shiki-annotations.png"),
+      fullPage: false,
+      animations: "disabled",
+    });
+
+        const calloutHeading = page.locator(".markdown-body h2").filter({ hasText: "6.11 行内重点与提示框" }).first();
     if (!(await calloutHeading.count())) throw new Error("Callout showcase heading not found.");
     await calloutHeading.evaluate((element) => {
       window.scrollTo({
@@ -1029,7 +1043,21 @@ async function main() {
       animations: "disabled",
     });
 
-    const darkCalloutHeading = darkPage.locator(".markdown-body h2").filter({ hasText: "6.11 行内重点与提示框" }).first();
+const darkShikiHeading = darkPage.locator(".markdown-body h2").filter({ hasText: "6.10 更多 Shiki 标记" }).first();
+    if (!(await darkShikiHeading.count())) throw new Error("Dark Shiki annotation showcase heading not found.");
+    await darkShikiHeading.evaluate((element) => {
+      window.scrollTo({
+        top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - 18),
+        behavior: "instant",
+      });
+    });
+    await darkPage.screenshot({
+      path: join(screenshotsDir, "shiki-annotations-dark.png"),
+      fullPage: false,
+      animations: "disabled",
+    });
+
+        const darkCalloutHeading = darkPage.locator(".markdown-body h2").filter({ hasText: "6.11 行内重点与提示框" }).first();
     if (!(await darkCalloutHeading.count())) throw new Error("Dark callout showcase heading not found.");
     await darkCalloutHeading.evaluate((element) => {
       window.scrollTo({
