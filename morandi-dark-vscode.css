@@ -1,0 +1,674 @@
+/*
+ * MorandiGarden Dark — VS Code Markdown Preview
+ *
+ * Dark companion to morandi-vscode.css.
+ *
+ * Palette construction:
+ *   - Preserve the original Morandi hue relationships.
+ *   - Reverse the value (brightness) relationship for paper/surface colors.
+ *   - Lift text and accent values after inversion to maintain readable contrast.
+ *   - Keep saturation restrained so the dark palette remains soft rather than neon.
+ *
+ * Recommended with a dark VS Code workbench theme.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Dark paper and ink */
+  --mg-bg: #232923;
+  --mg-text: #DCE1D9;
+  --mg-muted: #A7B0A6;
+
+  /* Original six heading hues, lifted for dark-surface contrast */
+  --mg-h1: #D9B6A1;
+  --mg-h2: #AFC7B1;
+  --mg-h3: #C0B5D2;
+  --mg-h4: #B0C2CC;
+  --mg-h5: #CFBDAE;
+  --mg-h6: #B8BDB3;
+
+  --mg-link: #E9A3B1;
+  --mg-link-hover: #F1B9C4;
+
+  --mg-code-bg: #2D3831;
+  --mg-code-text: #DCE2D9;
+  --mg-blockquote-bg: #2B332D;
+  --mg-blockquote-border: #B08D78;
+  --mg-table-border: #566B5B;
+  --mg-table-head: #323D35;
+  --mg-rule: #48554B;
+
+  --mg-font-sans: "Alibaba PuHuiTi 3.0", "阿里巴巴普惠体 3.0", "Noto Sans CJK SC", sans-serif;
+  --mg-font-mono: "JetBrainsMono Nerd Font", "JetBrains Mono NL", "JetBrains Mono", monospace;
+
+  --mg-content-width: 860px;
+  --mg-font-size: 16px;
+  --mg-line-height: 1.8;
+}
+
+body.vscode-body {
+  color: var(--mg-text);
+  background: var(--mg-bg);
+  color-scheme: dark;
+  font-family: var(--mg-font-sans);
+  font-size: var(--mg-font-size);
+  line-height: var(--mg-line-height);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body.vscode-body .markdown-body {
+  box-sizing: border-box;
+  max-width: var(--mg-content-width);
+  margin: 0 auto;
+  padding: 2rem 1.35rem 4rem;
+  color: var(--mg-text);
+  background: var(--mg-bg);
+  font-family: var(--mg-font-sans);
+  font-size: 1rem;
+  line-height: var(--mg-line-height);
+  overflow-wrap: break-word;
+}
+
+/* Paragraphs and inline typography */
+.markdown-body p {
+  margin: 0.85rem 0;
+  line-height: 1.8;
+}
+
+.markdown-body strong,
+.markdown-body b {
+  color: #F0F1EA;
+  font-weight: 700;
+}
+
+.markdown-body em,
+.markdown-body i {
+  color: #D4C9C1;
+}
+
+.markdown-body del {
+  color: #969D93;
+  text-decoration-thickness: 1.5px;
+}
+
+.markdown-body mark {
+  padding: 0.08em 0.3em;
+  color: #E7D7AE;
+  background: #534A37;
+  border-radius: 4px;
+}
+
+/* Six-level heading palette */
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
+  margin: 1.8rem 0 1rem;
+  padding: 0;
+  border: 0;
+  font-family: var(--mg-font-sans);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.035em;
+}
+
+.markdown-body h1 {
+  margin-top: 0.3rem;
+  padding-bottom: 0.55rem;
+  color: var(--mg-h1);
+  font-size: 2.2rem;
+  border-bottom: 2px solid #3E4B41;
+}
+
+.markdown-body h2 {
+  padding-left: 0.75rem;
+  color: var(--mg-h2);
+  font-size: 1.8rem;
+  border-left: 4px solid var(--mg-h2);
+}
+
+.markdown-body h3 {
+  padding-left: 0.35rem;
+  color: var(--mg-h3);
+  font-size: 1.5rem;
+}
+
+.markdown-body h4 {
+  color: var(--mg-h4);
+  font-size: 1.3rem;
+}
+
+.markdown-body h5 {
+  color: var(--mg-h5);
+  font-size: 1.1rem;
+  font-style: italic;
+}
+
+.markdown-body h6 {
+  color: var(--mg-h6);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* Links */
+.markdown-body a,
+.markdown-body a code {
+  color: var(--mg-link);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(233, 163, 177, 0.42);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.markdown-body a:hover {
+  color: var(--mg-link-hover);
+  border-bottom-color: var(--mg-link-hover);
+  text-decoration: none;
+}
+
+.markdown-body a:focus-visible {
+  outline: 2px solid rgba(233, 163, 177, 0.65);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* VS Code editor-selection indicator: neutral grayscale on dark surfaces. */
+body.vscode-dark.showEditorSelection .code-active-line::before,
+body.vscode-dark.showEditorSelection .code-line:hover::before,
+body.vscode-dark.showEditorSelection li.code-active-line::before,
+body.vscode-dark.showEditorSelection li.code-line:hover::before {
+  border-left: 3px solid rgba(205, 205, 205, 0.48) !important;
+}
+
+body.vscode-high-contrast.showEditorSelection .code-active-line::before,
+body.vscode-high-contrast.showEditorSelection .code-line:hover::before,
+body.vscode-high-contrast.showEditorSelection li.code-active-line::before,
+body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
+  border-left: 3px solid rgba(220, 220, 220, 0.86) !important;
+}
+
+/* Inline code */
+.markdown-body :not(pre) > code {
+  padding: 0.12em 0.38em;
+  color: #C8BBD9;
+  background: #344039;
+  border: 1px solid rgba(175, 199, 177, 0.18);
+  border-radius: 5px;
+  font-family: var(--mg-font-mono);
+  font-size: 0.88em;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Fenced code blocks */
+.markdown-body pre {
+  margin: 1.25rem 0 1.5rem;
+  padding: 1.15rem 1.1rem;
+  overflow: auto;
+  color: var(--mg-code-text);
+  background: var(--mg-code-bg);
+  border: 0 !important;
+  border-radius: 10px;
+  box-shadow: none !important;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+.markdown-body pre code,
+.markdown-body pre code.hljs {
+  display: block;
+  padding: 0;
+  overflow: visible;
+  color: var(--mg-code-text);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-family: var(--mg-font-mono);
+  font-size: 0.88rem;
+  line-height: 1.65;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+/* Muted syntax colors: retain the original token hue families, lift value. */
+.markdown-body .hljs-keyword,
+.markdown-body .hljs-selector-tag,
+.markdown-body .hljs-literal,
+.markdown-body .hljs-section,
+.markdown-body .hljs-doctag {
+  color: #D8A5C3;
+  font-weight: 700;
+}
+
+.markdown-body .hljs-title,
+.markdown-body .hljs-title.class_,
+.markdown-body .hljs-title.function_,
+.markdown-body .hljs-type,
+.markdown-body .hljs-built_in,
+.markdown-body .hljs-builtin-name {
+  color: #92CFC4;
+}
+
+.markdown-body .hljs-string,
+.markdown-body .hljs-regexp,
+.markdown-body .hljs-addition,
+.markdown-body .hljs-quote {
+  color: #D9A39D;
+}
+
+.markdown-body .hljs-number,
+.markdown-body .hljs-symbol,
+.markdown-body .hljs-bullet {
+  color: #B9B8E5;
+}
+
+.markdown-body .hljs-comment,
+.markdown-body .hljs-meta .hljs-string {
+  color: #9EAEA6;
+  font-style: italic;
+}
+
+.markdown-body .hljs-variable,
+.markdown-body .hljs-template-variable,
+.markdown-body .hljs-params,
+.markdown-body .hljs-attr {
+  color: #C4CBBF;
+}
+
+.markdown-body .hljs-attribute,
+.markdown-body .hljs-property,
+.markdown-body .hljs-selector-class,
+.markdown-body .hljs-selector-id {
+  color: #BCCB91;
+}
+
+.markdown-body .hljs-meta,
+.markdown-body .hljs-meta .hljs-keyword,
+.markdown-body .hljs-name,
+.markdown-body .hljs-tag {
+  color: #D6B08D;
+}
+
+.markdown-body .hljs-operator,
+.markdown-body .hljs-punctuation,
+.markdown-body .hljs-subst {
+  color: #AFC4C1;
+}
+
+.markdown-body .hljs-deletion,
+.markdown-body .hljs-template-tag {
+  color: #D39898;
+}
+
+/* Lists: native bullets and numbering only, without guide lines. */
+.markdown-body ul,
+.markdown-body ol {
+  margin: 1rem 0;
+  padding-left: 1.8rem;
+}
+
+.markdown-body li {
+  margin: 0.42rem 0;
+  line-height: 1.7;
+}
+
+.markdown-body ul {
+  list-style-type: disc;
+}
+
+.markdown-body ul ul {
+  margin: 0.45rem 0;
+  list-style-type: circle;
+}
+
+.markdown-body ul ul ul {
+  list-style-type: square;
+}
+
+.markdown-body ol {
+  list-style-type: decimal;
+}
+
+/* GitHub-Flavoured Markdown task lists */
+.markdown-body .contains-task-list,
+.markdown-body ul.contains-task-list {
+  padding-left: 0.35rem;
+  list-style: none;
+}
+
+.markdown-body .task-list-item {
+  padding-left: 0.15rem;
+  list-style: none;
+}
+
+.markdown-body .task-list-item::before {
+  display: none;
+}
+
+.markdown-body .task-list-item input[type="checkbox"] {
+  box-sizing: border-box;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0 0.55rem 0 -1.55rem;
+  vertical-align: -0.12rem;
+  appearance: none;
+  background: transparent;
+  border: 1.7px solid #849487;
+  border-radius: 50%;
+  cursor: default;
+}
+
+.markdown-body .task-list-item input[type="checkbox"]:checked {
+  position: relative;
+  background: #829B86;
+  border-color: #829B86;
+}
+
+.markdown-body .task-list-item input[type="checkbox"]:checked::after {
+  position: absolute;
+  inset: -0.05rem 0 0;
+  display: grid;
+  color: #FFFFFF;
+  content: "✓";
+  font-family: sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  place-items: center;
+}
+
+.markdown-body .task-list-item:has(input[type="checkbox"]:checked) {
+  color: #9CA69B;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+/* Blockquotes: layered dark sage surfaces and warm brown accent. */
+.markdown-body blockquote {
+  margin: 1.45rem 0;
+  padding: 0.8rem 1.2rem;
+  color: #D2D7CE;
+  background: linear-gradient(135deg, #2A342D 0%, #303831 100%);
+  border: 0;
+  border-left: 4px solid var(--mg-blockquote-border);
+  border-radius: 0 10px 10px 0;
+  font-style: italic;
+}
+
+.markdown-body blockquote > :first-child {
+  margin-top: 0.1rem;
+}
+
+.markdown-body blockquote > :last-child {
+  margin-bottom: 0.1rem;
+}
+
+.markdown-body blockquote blockquote {
+  margin: 0.8rem 0;
+  background: rgba(67, 83, 70, 0.38);
+  border-left-color: var(--mg-h3);
+}
+
+.markdown-body blockquote blockquote blockquote {
+  background: rgba(79, 91, 82, 0.3);
+  border-left-color: var(--mg-h4);
+}
+
+/* Tables */
+.markdown-body table {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  margin: 1.8rem 0;
+  border-spacing: 0;
+  border-collapse: collapse;
+  border: 1px solid var(--mg-table-border);
+  border-radius: 8px;
+  color: var(--mg-text);
+  background: transparent;
+  font-size: 0.94rem;
+}
+
+.markdown-body thead th {
+  color: var(--mg-h2);
+  background: var(--mg-table-head);
+  font-weight: 700;
+}
+
+.markdown-body th,
+.markdown-body td {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--mg-table-border);
+  text-align: left;
+}
+
+.markdown-body tbody tr:nth-child(even) {
+  background: rgba(238, 244, 239, 0.035);
+}
+
+.markdown-body tbody tr:hover {
+  background: rgba(175, 199, 177, 0.1);
+}
+
+/* VS Code 1.121+: frontmatter is a native key/value table. */
+.markdown-body table.frontmatter {
+  display: table;
+  width: auto;
+  max-width: 100%;
+  margin: 0 0 1.5rem;
+  table-layout: auto;
+  border: 1px solid #465348;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 9px;
+  background: #2B332D;
+  color: #D2D9D0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  overflow: hidden;
+}
+
+.markdown-body table.frontmatter tbody tr,
+.markdown-body table.frontmatter tbody tr:nth-child(even),
+.markdown-body table.frontmatter tbody tr:hover {
+  background: transparent !important;
+}
+
+.markdown-body table.frontmatter th,
+.markdown-body table.frontmatter td {
+  padding: 0.38rem 0.8rem;
+  border: 0 !important;
+  border-bottom: 1px solid #3D493F !important;
+  background: transparent !important;
+  text-align: left;
+  vertical-align: top;
+}
+
+.markdown-body table.frontmatter th {
+  color: #AAB7AC !important;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.markdown-body table.frontmatter td {
+  color: #D2D9D0 !important;
+}
+
+.markdown-body table.frontmatter tr:last-child > th,
+.markdown-body table.frontmatter tr:last-child > td {
+  border-bottom: 0 !important;
+}
+
+.markdown-body table.frontmatter code {
+  padding: 0;
+  color: inherit !important;
+  background: transparent !important;
+  border: 0 !important;
+  font-family: var(--mg-font-mono);
+  font-size: 0.94em;
+}
+
+.markdown-body pre.frontmatter,
+.markdown-body .yaml-frontmatter {
+  margin: 0 0 1.5rem;
+  padding: 0.9rem 1rem;
+  color: #C4CBC1;
+  background: #2B332D;
+  border: 0;
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+.markdown-body .frontmatter-error {
+  margin: 0 0 1.5rem;
+  padding: 0.8rem 1rem;
+  color: #D4C7B6;
+  background: #36332B;
+  border: 0;
+  border-left: 3px solid #B69B7D;
+  border-radius: 0 8px 8px 0;
+}
+
+/* Horizontal rules, images and embedded diagrams */
+.markdown-body hr {
+  height: 2px;
+  margin: 2.25rem 0;
+  background: var(--mg-rule);
+  border: 0;
+  opacity: 1;
+}
+
+.markdown-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 7px;
+}
+
+.markdown-body p > img,
+.markdown-body figure {
+  display: block;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.markdown-body .mermaid,
+.markdown-body .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.markdown-body .katex {
+  font-size: 1.04em;
+}
+
+/* Footnotes and generated tables of contents */
+.markdown-body .footnotes,
+.markdown-body section.footnotes {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  color: #AEB6AC;
+  border-top: 1px solid #465348;
+  font-size: 0.9rem;
+}
+
+.markdown-body .footnotes a,
+.markdown-body section.footnotes a {
+  color: var(--mg-link);
+}
+
+.markdown-body .md-toc,
+.markdown-body .table-of-contents,
+.markdown-body .toc {
+  margin: 1.25rem 0;
+  padding: 1rem 1.25rem;
+  background: #2B332D;
+  border: 1px solid #66525D;
+  border-radius: 14px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+}
+
+.markdown-body .md-toc::before,
+.markdown-body .table-of-contents::before,
+.markdown-body .toc::before {
+  display: block;
+  margin-bottom: 0.55rem;
+  color: var(--mg-h1);
+  content: "目录  CONTENT";
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.markdown-body .md-toc ul,
+.markdown-body .table-of-contents ul,
+.markdown-body .toc ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.markdown-body .md-toc li,
+.markdown-body .table-of-contents li,
+.markdown-body .toc li {
+  margin: 0.25rem 0;
+  line-height: 1.7;
+}
+
+/* Compact layout on narrow preview panes. */
+@media screen and (max-width: 720px) {
+  body.vscode-body .markdown-body {
+    padding: 1.25rem 1rem 3rem;
+  }
+
+  .markdown-body h1 { font-size: 1.85rem; }
+  .markdown-body h2 { font-size: 1.55rem; }
+  .markdown-body h3 { font-size: 1.32rem; }
+}
+
+/* Keep dark paper colors when exporting/printing to PDF. */
+@page {
+  size: A4;
+  margin: 19mm 18mm 20mm;
+}
+
+@media print {
+  body.vscode-body,
+  body.vscode-body .markdown-body {
+    color: var(--mg-text) !important;
+    background: var(--mg-bg) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body.vscode-body .markdown-body {
+    max-width: none;
+    padding: 0;
+    font-size: 10.5pt;
+    line-height: 1.7;
+  }
+
+  .markdown-body h1,
+  .markdown-body h2,
+  .markdown-body h3,
+  .markdown-body h4,
+  .markdown-body h5,
+  .markdown-body h6 {
+    break-after: avoid-page;
+  }
+
+  .markdown-body pre,
+  .markdown-body blockquote,
+  .markdown-body table,
+  .markdown-body img,
+  .markdown-body figure {
+    break-inside: avoid-page;
+  }
+
+  .markdown-body a {
+    color: var(--mg-link) !important;
+    text-decoration: none;
+  }
+}
