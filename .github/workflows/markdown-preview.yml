@@ -1,0 +1,69 @@
+name: Markdown 样式预览
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "morandi-vscode.css"
+      - "test.md"
+      - "scripts/render-markdown-preview.mjs"
+      - "package.json"
+      - ".github/workflows/markdown-preview.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: markdown-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render-preview:
+    name: 生成 HTML 和 PDF 预览
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v7
+
+      - name: 配置 Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: 安装依赖
+        run: npm install --no-audit --no-fund
+
+      - name: 安装 Chromium 和系统依赖
+        run: npx playwright install --with-deps chromium
+
+      - name: 安装中文字体
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+
+      - name: 渲染 Markdown 并生成 PDF
+        run: npm run render
+
+      - name: 上传预览产物
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-md-preview
+          path: preview-output/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 6
+
+      - name: 写入运行摘要
+        run: |
+          {
+            printf '%s\n' '## Markdown 样式预览已生成'
+            printf '%s\n' ''
+            printf '%s\n' '- HTML：test-preview.html'
+            printf '%s\n' '- PDF：test-preview.pdf'
+            printf '%s\n' '- Artifact：test-md-preview'
+            printf '%s\n' ''
+            printf '%s\n' '在当前 Actions 运行页面的 Artifacts 区域下载 test-md-preview，解压后即可打开 HTML 或 PDF。'
+          } >> "$GITHUB_STEP_SUMMARY"
