@@ -460,41 +460,199 @@ MorandiGarden
 
 ---
 
-## 6.10 更多 Shiki 标记
+## 6.12 更多 Shiki 标记
 
 下面演示 Astro Paper 使用的三类 Shiki transformer：代码行高亮、代码增删标记和单词高亮。
 
 ```ts file=src/theme/highlighting.ts
-/* [!code highlight:2] */
+/* [!code highlight:3] */
 export const codeHighlighter = "Shiki";
 export const annotationEngine = "@shikijs/transformers";
+export const transformerCount = 3;
 
 const oldRenderer = "highlight.js"; // [!code --]
+const oldPlugin = "legacy-highlighter"; // [!code --]
 const newRenderer = "Shiki"; // [!code ++]
+const newPlugin = "@shikijs/transformers"; // [!code ++]
+const newTheme = "min-light + night-owl"; // [!code ++]
 
 /* [!code word:Shiki] */
 export const renderer = "Shiki";
 ```
 
-- `[!code highlight:3]`：高亮标记注释后面的三行。
+- `[!code highlight:3]`：高亮标记注释后面的三行（本例恰好高亮三行）。
 - `[!code ++]` / `[!code --]`：标记新增行和删除行，渲染时隐藏标记注释。
 - `[!code word:Shiki]`：高亮后续代码中匹配的单词。
 - 围栏元数据 `file=...`：在代码框顶部显示文件名。
 
-## 6.11 行内重点与提示框
+## 6.13 GitHub 与自定义提示类型
 
 行内重点：==这段文字使用双等号高亮==，也可以直接写 <mark>HTML mark 标签</mark>。
 
+浏览器预览覆盖 Obsidian 的 13 种内置类型、14 个别名，以及仓库自定义的 HIGHLIGHT。GitHub Alerts 的五种标记也都能识别。Obsidian 将 `IMPORTANT` 视为 TIP 的别名、将 `CAUTION` 视为 WARNING 的别名；本仓库沿用这一映射。每类使用独立的低饱和莫兰迪底色、左侧强调线和符号标识。
+
 > [!HIGHLIGHT] 重点提示
 >
-> 这是浏览器渲染器提供的莫兰迪重点提示框。它与代码语法高亮是两种不同的功能。
+> 自定义重点提示，使用暖沙色强调关键结论。
 
 > [!NOTE]
-> 这是标准 NOTE 提示框，用于补充上下文。
+> NOTE：适合补充背景信息和阅读提示。
 
-> [!TIP] 小技巧
+> [!TIP] 实用技巧
 >
-> 这是带自定义标题的 TIP 提示框。
+> TIP：提供可执行的建议或更高效的操作方式。
+
+> [!IMPORTANT] 重要信息
+>
+> IMPORTANT 按 Obsidian 别名规则使用 TIP 的视觉风格。
+
+> [!WARNING] 警告
+>
+> WARNING：提醒读者关注可能影响操作的事项。
+
+> [!CAUTION] 风险提示
+>
+> CAUTION 按 Obsidian 别名规则使用 WARNING 的视觉风格。
+
+## 6.14 Obsidian 信息与工作流类型
+
+> [!ABSTRACT] 摘要
+>
+> ABSTRACT：压缩较长内容，给出摘要、概览或 TL;DR。
+
+> [!INFO] 信息
+>
+> INFO：提供一般性上下文或辅助说明。
+
+> [!TODO] 待办事项
+>
+> TODO：记录尚未完成的任务。
+
+> [!SUCCESS] 成功
+>
+> SUCCESS：展示完成结果或成功状态。
+
+> [!QUESTION] 待确认问题
+>
+> QUESTION：提出问题、需要澄清的事项或待验证假设。
+
+> [!FAILURE] 失败
+>
+> FAILURE：说明失败结果或未完成状态。
+
+## 6.15 问题、失败与危险类型
+
+> [!DANGER] 危险
+>
+> DANGER：表示需要特别谨慎处理的高风险内容。
+
+> [!BUG] 缺陷
+>
+> BUG：记录程序缺陷、异常行为或复现线索。
+
+> [!EXAMPLE] 示例
+>
+> EXAMPLE：展示一个具体用例或操作示范。
+
+> [!QUOTE] 引用
+>
+> QUOTE：放置引用内容或外部资料摘录。
+
+## 6.16 类型别名（第一组）
+
+下面的别名会映射到相应的标准类别；标题仍可由用户自定义。
+
+> [!SUMMARY] 内容摘要
+>
+> SUMMARY 是 ABSTRACT 的别名。
+
+> [!TLDR] 一句话总结
+>
+> TLDR 是 ABSTRACT 的别名。
+
+> [!HINT] 使用提示
+>
+> HINT 是 TIP 的别名。
+
+> [!CHECK] 已检查
+>
+> CHECK 是 SUCCESS 的别名。
+
+> [!DONE] 已完成
+>
+> DONE 是 SUCCESS 的别名。
+
+> [!HELP] 求助
+>
+> HELP 是 QUESTION 的别名。
+
+## 6.17 类型别名（第二组）
+
+> [!FAQ] 常见问题
+>
+> FAQ 是 QUESTION 的别名。
+
+> [!ATTENTION] 请留意
+>
+> ATTENTION 是 WARNING 的别名。
+
+> [!FAIL] 失败记录
+>
+> FAIL 是 FAILURE 的别名。
+
+> [!MISSING] 缺少内容
+>
+> MISSING 是 FAILURE 的别名。
+
+> [!ERROR] 错误
+>
+> ERROR 是 DANGER 的别名。
+
+> [!CITE] 引用来源
+>
+> CITE 是 QUOTE 的别名。
+
+## 6.18 嵌套、折叠与回退
+
+**多段落、行内格式与自定义标题：**
+
+> [!INFO] 多段落示例
+>
+> 第一段内容，包含 **粗体**、*斜体* 和 `行内代码`。
+>
+> 第二段继续补充信息，用于检查段落间距和 Callout 内部排版。
+
+**嵌套 Callout：**
+
+> [!NOTE] 外层说明
+>
+> 外层提示框保留自己的内容和颜色。
+>
+> > [!WARNING] 内层警告
+> >
+> > 内层提示框应保留独立类别、颜色和缩进，不覆盖外层样式。
+
+**默认折叠：**
+
+> [!TODO]- 尚未展开的待办
+> 点击标题可以展开内容；初始状态应为折叠。
+
+**默认展开：**
+
+> [!SUCCESS]+ 已展开的结果
+> 点击标题可以收起内容；初始状态应为展开。
+
+**未知类型回退：**
+
+> [!CUSTOM-TYPE] 自定义类型
+>
+> 未登记的类型应保留原始类型名称，并回退到 NOTE 的基础配色，不应导致渲染中断。
+
+**大小写兼容：**
+
+> [!aBsTrAcT] 大小写混合
+>
+> 类型标识符不区分大小写，仍应映射到 ABSTRACT。
 
 # 07. Mathematical Formulas — 数学公式
 
@@ -719,7 +877,15 @@ https://github.com/liuxunchenglxc/my_vscode_markdown_style/blob/main/morandi-vsc
 | Syntax Highlighting | PASS（Shiki / 双主题） |
 | Astro Paper 代码行标记（highlight / diff / word） | PASS（浏览器 DOM） |
 | 文件名元数据栏 | PASS（浏览器 DOM / 截图） |
-| 行内高亮与 [!HIGHLIGHT] / GFM Callout | PASS（浏览器测试） |
+| 行内高亮与 [!HIGHLIGHT] / GFM Alerts | PASS（浏览器测试） |
+| Obsidian 13 种 Callout 类型 | PASS（浅/深色浏览器 DOM / 样式） |
+| Obsidian 14 个 Callout 别名 | PASS（全部映射断言） |
+| Callout 14 种独立类别配色/符号 | PASS（浅/深色计算样式） |
+| Callout 自定义标题 / 大小写 | PASS |
+| Callout 多段落 / 嵌套 | PASS（DOM 层级检查） |
+| Callout 折叠 / 展开 | PASS（details 交互测试） |
+| 未知 Callout 类型回退 | PASS（NOTE 样式） |
+| Callout 全类别专项截图 | PASS（浅/深色） |
 | Mermaid 字体尺寸 / 行高 / 字形下伸部 | PASS（浅色 / 暗色浏览器计算样式） |
 | Mermaid 节点文字水平 / 垂直居中 | PASS（foreignObject 几何测量） |
 | Nested Lists | PASS |

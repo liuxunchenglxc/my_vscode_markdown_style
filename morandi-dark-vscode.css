@@ -833,14 +833,17 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
 }
 
 
-/* Browser-rendered GitHub/Obsidian-style alerts and the custom HIGHLIGHT callout. */
+/* Complete Obsidian Callout catalog + GitHub-compatible alert aliases. */
 .markdown-body blockquote.mg-callout {
+  --mg-callout-bg: #252525;
+  --mg-callout-accent: #8E847B;
+  --mg-callout-title: #C4B7A8;
   margin: 1.35rem 0;
   padding: 0.9rem 1.15rem 0.95rem;
   color: #D8D2CA;
-  background: #252525;
+  background: var(--mg-callout-bg);
   border: 0;
-  border-left: 4px solid #8E847B;
+  border-left: 4px solid var(--mg-callout-accent);
   border-radius: 0 10px 10px 0;
   font-style: normal;
 }
@@ -848,7 +851,7 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
 .markdown-body blockquote.mg-callout::before {
   display: block;
   margin: 0 0 0.4rem;
-  color: #C4B7A8;
+  color: var(--mg-callout-title);
   content: attr(data-callout-title);
   font-size: 0.92rem;
   font-weight: 700;
@@ -858,42 +861,161 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
 .markdown-body blockquote.mg-callout > :first-child { margin-top: 0.1rem; }
 .markdown-body blockquote.mg-callout > :last-child { margin-bottom: 0.1rem; }
 
-.markdown-body blockquote.mg-callout-note {
-  background: #24292C;
-  border-left-color: #8296A3;
+/* Neutral and informational */
+.markdown-body blockquote.mg-callout-note,
+.markdown-body details.mg-callout-details-note {
+  --mg-callout-bg: #24292C;
+  --mg-callout-accent: #8296A3;
+  --mg-callout-title: #A8BEC9;
 }
-.markdown-body blockquote.mg-callout-note::before { color: #A8BEC9; }
-
-.markdown-body blockquote.mg-callout-tip {
-  background: #242B26;
-  border-left-color: #89A18D;
+.markdown-body blockquote.mg-callout-abstract,
+.markdown-body details.mg-callout-details-abstract {
+  --mg-callout-bg: #252D2B;
+  --mg-callout-accent: #88AFA9;
+  --mg-callout-title: #B9D2CC;
 }
-.markdown-body blockquote.mg-callout-tip::before { color: #B4C9B5; }
-
-.markdown-body blockquote.mg-callout-important {
-  background: #29252F;
-  border-left-color: #A698B9;
+.markdown-body blockquote.mg-callout-info,
+.markdown-body details.mg-callout-details-info {
+  --mg-callout-bg: #252A30;
+  --mg-callout-accent: #829BBB;
+  --mg-callout-title: #B6C7DB;
 }
-.markdown-body blockquote.mg-callout-important::before { color: #C2B5D4; }
-
-.markdown-body blockquote.mg-callout-warning {
-  background: #2D2922;
-  border-left-color: #B69C72;
+.markdown-body blockquote.mg-callout-todo,
+.markdown-body details.mg-callout-details-todo {
+  --mg-callout-bg: #282C32;
+  --mg-callout-accent: #9DAAB8;
+  --mg-callout-title: #C4CFD8;
 }
-.markdown-body blockquote.mg-callout-warning::before { color: #D0B990; }
 
-.markdown-body blockquote.mg-callout-caution {
-  background: #302525;
-  border-left-color: #BF8985;
+/* Advice, questions, and success */
+.markdown-body blockquote.mg-callout-tip,
+.markdown-body details.mg-callout-details-tip {
+  --mg-callout-bg: #242B26;
+  --mg-callout-accent: #89A18D;
+  --mg-callout-title: #B4C9B5;
 }
-.markdown-body blockquote.mg-callout-caution::before { color: #D5A6A1; }
+.markdown-body blockquote.mg-callout-success,
+.markdown-body details.mg-callout-details-success {
+  --mg-callout-bg: #242D25;
+  --mg-callout-accent: #8FB28D;
+  --mg-callout-title: #C0D8B9;
+}
+.markdown-body blockquote.mg-callout-question,
+.markdown-body details.mg-callout-details-question {
+  --mg-callout-bg: #322C24;
+  --mg-callout-accent: #B69E6F;
+  --mg-callout-title: #D9C497;
+}
 
+/* Warnings and error states */
+.markdown-body blockquote.mg-callout-warning,
+.markdown-body details.mg-callout-details-warning {
+  --mg-callout-bg: #2D2922;
+  --mg-callout-accent: #B69C72;
+  --mg-callout-title: #D0B990;
+}
+.markdown-body blockquote.mg-callout-failure,
+.markdown-body details.mg-callout-details-failure {
+  --mg-callout-bg: #312525;
+  --mg-callout-accent: #C18A8A;
+  --mg-callout-title: #DEB0AE;
+}
+.markdown-body blockquote.mg-callout-danger,
+.markdown-body details.mg-callout-details-danger {
+  --mg-callout-bg: #352323;
+  --mg-callout-accent: #C77B7B;
+  --mg-callout-title: #E7AAAA;
+}
+.markdown-body blockquote.mg-callout-bug,
+.markdown-body details.mg-callout-details-bug {
+  --mg-callout-bg: #30242A;
+  --mg-callout-accent: #B88395;
+  --mg-callout-title: #DCB0BF;
+}
+
+/* Examples, citations, and the custom highlight */
+.markdown-body blockquote.mg-callout-example,
+.markdown-body details.mg-callout-details-example {
+  --mg-callout-bg: #2B2732;
+  --mg-callout-accent: #A693BD;
+  --mg-callout-title: #CDBDE2;
+}
+.markdown-body blockquote.mg-callout-quote,
+.markdown-body details.mg-callout-details-quote {
+  --mg-callout-bg: #282827;
+  --mg-callout-accent: #A09D93;
+  --mg-callout-title: #D0CCC2;
+}
+.markdown-body blockquote.mg-callout-highlight,
+.markdown-body details.mg-callout-details-highlight {
+  --mg-callout-bg: #302B22;
+  --mg-callout-accent: #C4A574;
+  --mg-callout-title: #D7BE92;
+}
 .markdown-body blockquote.mg-callout-highlight {
-  background: #302B22;
-  border-left-color: #C4A574;
   box-shadow: inset 0 0 0 1px rgba(196, 165, 116, 0.14);
 }
-.markdown-body blockquote.mg-callout-highlight::before { color: #D7BE92; }
+
+/* Unknown callout identifiers intentionally fall back to the NOTE palette. */
+.markdown-body blockquote.mg-callout-unknown::after {
+  content: none;
+}
+
+/* Foldable callouts use native details/summary disclosure behavior. */
+.markdown-body details.mg-callout-details {
+  margin: 1.35rem 0;
+  padding: 0;
+  overflow: hidden;
+  color: #D8D2CA;
+  background: var(--mg-callout-bg, #252525);
+  border: 1px solid var(--mg-callout-accent, #8E847B);
+  border-radius: 10px;
+}
+.markdown-body details.mg-callout-details > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  color: var(--mg-callout-title, #C4B7A8);
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+}
+.markdown-body details.mg-callout-details > summary::-webkit-details-marker {
+  display: none;
+}
+.markdown-body details.mg-callout-details > summary::before {
+  content: "›";
+  display: inline-block;
+  flex: 0 0 auto;
+  font-size: 1.25rem;
+  line-height: 1;
+  transform: rotate(0deg);
+  transition: transform 120ms ease;
+}
+.markdown-body details.mg-callout-details[open] > summary::before {
+  transform: rotate(90deg);
+}
+.markdown-body details.mg-callout-details > blockquote.mg-callout {
+  margin: 0;
+  padding: 0.85rem 1rem 0.95rem;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgba(142, 132, 123, 0.35);
+  border-radius: 0;
+  box-shadow: none;
+}
+.markdown-body details.mg-callout-details > blockquote.mg-callout::before {
+  display: none;
+}
+
+/* Nested callouts retain their own palette and are visibly inset. */
+.markdown-body blockquote.mg-callout blockquote.mg-callout {
+  margin: 0.9rem 0 0.2rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0 8px 8px 0;
+}
 
 
 /* Shiki dual-theme code blocks (Astro Paper / @shikijs/transformers notation output). */
@@ -1036,4 +1158,22 @@ body.vscode-dark .markdown-body pre.shiki code span[style*="--shiki-dark"] {
   margin: 0 !important;
   padding: 0 !important;
   text-align: center !important;
+}
+
+
+/* Type glyphs are deliberately monochrome so color remains the primary cue. */
+.markdown-body blockquote.mg-callout::before {
+  content: attr(data-callout-icon) " " attr(data-callout-title);
+}
+.markdown-body details.mg-callout-details > summary .mg-callout-icon {
+  display: inline-flex;
+  width: 1.2em;
+  align-items: center;
+  justify-content: center;
+  color: var(--mg-callout-title);
+  font-size: 1.05em;
+  line-height: 1;
+}
+.markdown-body details.mg-callout-details > summary .mg-callout-summary-title {
+  min-width: 0;
 }
