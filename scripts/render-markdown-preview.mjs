@@ -62,8 +62,8 @@ function highlightFence(tokens, index) {
       }).value
     : escapeHtml(token.content);
 
-  const languageClass = safeLanguage ? " language-" + safeLanguage : "";
-  return '<pre><code class="hljs' + languageClass + '">' + highlighted + "</code></pre>\n";
+  const languageClass = safeLanguage ? ' class="language-' + safeLanguage + '"' : "";
+  return "<pre><code" + languageClass + ">" + highlighted + "</code></pre>\n";
 }
 
 function markTableOfContents(tokens) {
@@ -203,6 +203,32 @@ async function main() {
     if (renderError) {
       throw new Error("Browser renderer reported an error: " + renderError);
     }
+
+    // Test the same code-element shape used by VS Code: language-* class, no .hljs root class.
+    const codeBlockStyle = await page.evaluate(() => {
+      const code = document.querySelector(".markdown-body pre:not(.mermaid) > code");
+      if (!code) {
+        throw new Error("No fenced code block was found in the rendered preview.");
+      }
+
+      const style = getComputedStyle(code);
+      return {
+        padding: style.padding,
+        borderTopWidth: style.borderTopWidth,
+        backgroundColor: style.backgroundColor,
+        className: code.className,
+      };
+    });
+
+    if (
+      codeBlockStyle.padding !== "0px" ||
+      codeBlockStyle.borderTopWidth !== "0px" ||
+      codeBlockStyle.backgroundColor !== "rgba(0, 0, 0, 0)"
+    ) {
+      throw new Error("Unexpected inner style on fenced code element: " + JSON.stringify(codeBlockStyle));
+    }
+
+    console.log("Code-block CSS check passed: " + JSON.stringify(codeBlockStyle));
 
     await page.evaluate(async () => {
       await document.fonts.ready;
