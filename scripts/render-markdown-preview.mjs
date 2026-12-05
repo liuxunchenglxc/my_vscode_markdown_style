@@ -274,7 +274,7 @@ async function main() {
       frontmatterStyle.tagName !== "TABLE" ||
       frontmatterStyle.background !== "rgb(245, 247, 244)" ||
       frontmatterStyle.border !== "rgb(216, 222, 216)" ||
-      frontmatterStyle.keyColor !== "rgb(117, 128, 120)" ||
+      frontmatterStyle.keyColor !== "rgb(102, 115, 106)" ||
       frontmatterStyle.valueColor !== "rgb(80, 90, 82)" ||
       frontmatterStyle.rowCount !== 3
     ) {
