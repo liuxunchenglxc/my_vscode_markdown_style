@@ -346,12 +346,18 @@ async function main() {
     const tocReport = await page.evaluate(() => {
       const nav = document.querySelector(".markdown-body nav.md-toc");
       const links = Array.from(nav?.querySelectorAll("a[href^='#']") || []);
-      const missingTargets = links.filter((link) => !document.getElementById(decodeURIComponent(link.getAttribute("href").slice(1)))).length;
+      const missing = links
+        .filter((link) => !document.getElementById(decodeURIComponent(link.getAttribute("href").slice(1))))
+        .map((link) => link.getAttribute("href"));
+      const headings = Array.from(document.querySelectorAll(".markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4, .markdown-body h5, .markdown-body h6"))
+        .map((heading) => ({ id: heading.id, text: heading.textContent.trim() }));
       return {
         count: document.querySelectorAll(".markdown-body nav.md-toc").length,
         links: links.length,
         nestedLists: nav?.querySelectorAll(".md-toc-content ul ul").length || 0,
-        missingTargets,
+        missingTargets: missing.length,
+        missingExamples: missing.slice(0, 12),
+        headingExamples: headings.slice(0, 12),
       };
     });
     if (tocReport.count !== 1 || tocReport.links < 20 || tocReport.nestedLists < 3 || tocReport.missingTargets !== 0) {
