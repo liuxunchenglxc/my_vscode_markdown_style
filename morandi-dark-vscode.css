@@ -902,7 +902,7 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
 }
 .markdown-body blockquote.mg-callout-question,
 .markdown-body details.mg-callout-details-question {
-  --mg-callout-bg: #302B22;
+  --mg-callout-bg: #322C24;
   --mg-callout-accent: #B69E6F;
   --mg-callout-title: #D9C497;
 }
