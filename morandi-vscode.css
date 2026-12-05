@@ -172,13 +172,27 @@ body.vscode-body .markdown-body {
   border-radius: 3px;
 }
 
-/* VS Code editor-selection indicator (separate from list guide lines). */
-[class*="vscode-"].showEditorSelection .code-active-line::before {
-  border-left: 3px solid rgba(80, 105, 86, 0.72);
+/* VS Code editor-selection indicator.
+   Use neutral grayscale in both themes so the marker never competes with the palette. */
+body.vscode-light.showEditorSelection .code-active-line::before,
+body.vscode-light.showEditorSelection .code-line:hover::before,
+body.vscode-light.showEditorSelection li.code-active-line::before,
+body.vscode-light.showEditorSelection li.code-line:hover::before {
+  border-left: 3px solid rgba(82, 82, 82, 0.42) !important;
 }
 
-[class*="vscode-"].showEditorSelection .code-line:hover::before {
-  border-left: 3px solid rgba(122, 111, 137, 0.58);
+body.vscode-dark.showEditorSelection .code-active-line::before,
+body.vscode-dark.showEditorSelection .code-line:hover::before,
+body.vscode-dark.showEditorSelection li.code-active-line::before,
+body.vscode-dark.showEditorSelection li.code-line:hover::before {
+  border-left: 3px solid rgba(205, 205, 205, 0.48) !important;
+}
+
+body.vscode-high-contrast.showEditorSelection .code-active-line::before,
+body.vscode-high-contrast.showEditorSelection .code-line:hover::before,
+body.vscode-high-contrast.showEditorSelection li.code-active-line::before,
+body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
+  border-left: 3px solid rgba(160, 160, 160, 0.82) !important;
 }
 
 /* Inline code */
@@ -201,9 +215,9 @@ body.vscode-body .markdown-body {
   overflow: auto;
   color: var(--mg-code-text);
   background: var(--mg-code-bg);
-  border: 1px solid rgba(126, 163, 136, 0.2);
+  border: 0;
   border-radius: 10px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  box-shadow: none;
   line-height: 1.65;
   tab-size: 2;
 }
@@ -294,7 +308,7 @@ body.vscode-body .markdown-body {
   color: #B85C5C;
 }
 
-/* Lists with the original fine vertical guide lines. */
+/* Lists: keep native bullets and numbering without vertical guide lines. */
 .markdown-body ul,
 .markdown-body ol {
   margin: 1rem 0;
@@ -302,7 +316,6 @@ body.vscode-body .markdown-body {
 }
 
 .markdown-body li {
-  position: relative;
   margin: 0.42rem 0;
   line-height: 1.7;
 }
@@ -322,30 +335,6 @@ body.vscode-body .markdown-body {
 
 .markdown-body ol {
   list-style-type: decimal;
-}
-
-.markdown-body li::before {
-  position: absolute;
-  top: 1.35em;
-  bottom: 0.15em;
-  left: -1.02em;
-  width: 0;
-  border-left: 1px solid rgba(111, 127, 136, 0.52);
-  content: "";
-  pointer-events: none;
-}
-
-.markdown-body > ul > li::before,
-.markdown-body > ol > li::before {
-  border-left: 1.5px solid rgba(122, 111, 137, 0.58);
-}
-
-.markdown-body li li::before {
-  border-left-color: rgba(80, 105, 86, 0.55);
-}
-
-.markdown-body li li li::before {
-  border-left-color: rgba(122, 95, 82, 0.5);
 }
 
 /* GitHub-Flavoured Markdown task lists */
