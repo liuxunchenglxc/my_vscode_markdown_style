@@ -460,7 +460,7 @@ MorandiGarden
 
 ---
 
-## 6.10 更多 Shiki 标记
+## 6.12 更多 Shiki 标记
 
 下面演示 Astro Paper 使用的三类 Shiki transformer：代码行高亮、代码增删标记和单词高亮。
 
@@ -481,7 +481,7 @@ export const renderer = "Shiki";
 - `[!code word:Shiki]`：高亮后续代码中匹配的单词。
 - 围栏元数据 `file=...`：在代码框顶部显示文件名。
 
-## 6.11 GitHub 与自定义提示类型
+## 6.13 GitHub 与自定义提示类型
 
 行内重点：==这段文字使用双等号高亮==，也可以直接写 <mark>HTML mark 标签</mark>。
 
@@ -510,7 +510,7 @@ export const renderer = "Shiki";
 >
 > CAUTION 按 Obsidian 别名规则使用 WARNING 的视觉风格。
 
-## 6.12 Obsidian 信息与工作流类型
+## 6.14 Obsidian 信息与工作流类型
 
 > [!ABSTRACT] 摘要
 >
@@ -536,7 +536,7 @@ export const renderer = "Shiki";
 >
 > FAILURE：说明失败结果或未完成状态。
 
-## 6.13 问题、失败与危险类型
+## 6.15 问题、失败与危险类型
 
 > [!DANGER] 危险
 >
@@ -554,7 +554,7 @@ export const renderer = "Shiki";
 >
 > QUOTE：放置引用内容或外部资料摘录。
 
-## 6.14 类型别名（第一组）
+## 6.16 类型别名（第一组）
 
 下面的别名会映射到相应的标准类别；标题仍可由用户自定义。
 
@@ -582,7 +582,7 @@ export const renderer = "Shiki";
 >
 > HELP 是 QUESTION 的别名。
 
-## 6.15 类型别名（第二组）
+## 6.17 类型别名（第二组）
 
 > [!FAQ] 常见问题
 >
@@ -608,7 +608,7 @@ export const renderer = "Shiki";
 >
 > CITE 是 QUOTE 的别名。
 
-## 6.16 嵌套、折叠与回退
+## 6.18 嵌套、折叠与回退
 
 **多段落、行内格式与自定义标题：**
 
