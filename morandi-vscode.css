@@ -215,9 +215,9 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
   overflow: auto;
   color: var(--mg-code-text);
   background: var(--mg-code-bg);
-  border: 0;
+  border: 0 !important;
   border-radius: 10px;
-  box-shadow: none;
+  box-shadow: none !important;
   line-height: 1.65;
   tab-size: 2;
 }
