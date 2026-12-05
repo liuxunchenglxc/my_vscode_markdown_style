@@ -485,7 +485,7 @@ export const renderer = "Shiki";
 
 行内重点：==这段文字使用双等号高亮==，也可以直接写 <mark>HTML mark 标签</mark>。
 
-浏览器预览同时覆盖 GitHub Alerts 的五种标记，以及自定义的 HIGHLIGHT。Obsidian 与 GitHub 对 `IMPORTANT` / `CAUTION` 的定义存在差异：本仓库沿用 Obsidian 的别名规则，将它们分别映射到 TIP / WARNING 的视觉样式。
+浏览器预览覆盖 Obsidian 的 13 种内置类型、14 个别名，以及仓库自定义的 HIGHLIGHT。GitHub Alerts 的五种标记也都能识别。Obsidian 将 `IMPORTANT` 视为 TIP 的别名、将 `CAUTION` 视为 WARNING 的别名；本仓库沿用这一映射。每类使用独立的低饱和莫兰迪底色、左侧强调线和符号标识。
 
 > [!HIGHLIGHT] 重点提示
 >
@@ -876,6 +876,7 @@ https://github.com/liuxunchenglxc/my_vscode_markdown_style/blob/main/morandi-vsc
 | 行内高亮与 [!HIGHLIGHT] / GFM Alerts | PASS（浏览器测试） |
 | Obsidian 13 种 Callout 类型 | PASS（浅/深色浏览器 DOM / 样式） |
 | Obsidian 14 个 Callout 别名 | PASS（全部映射断言） |
+| Callout 14 种独立类别配色/符号 | PASS（浅/深色计算样式） |
 | Callout 自定义标题 / 大小写 | PASS |
 | Callout 多段落 / 嵌套 | PASS（DOM 层级检查） |
 | Callout 折叠 / 展开 | PASS（details 交互测试） |

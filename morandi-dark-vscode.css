@@ -1159,3 +1159,21 @@ body.vscode-dark .markdown-body pre.shiki code span[style*="--shiki-dark"] {
   padding: 0 !important;
   text-align: center !important;
 }
+
+
+/* Type glyphs are deliberately monochrome so color remains the primary cue. */
+.markdown-body blockquote.mg-callout::before {
+  content: attr(data-callout-icon) " " attr(data-callout-title);
+}
+.markdown-body details.mg-callout-details > summary .mg-callout-icon {
+  display: inline-flex;
+  width: 1.2em;
+  align-items: center;
+  justify-content: center;
+  color: var(--mg-callout-title);
+  font-size: 1.05em;
+  line-height: 1;
+}
+.markdown-body details.mg-callout-details > summary .mg-callout-summary-title {
+  min-width: 0;
+}

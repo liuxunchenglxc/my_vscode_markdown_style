@@ -237,20 +237,20 @@ function renderTableOfContents(tokens) {
 }
 
 const CALLOUT_DEFINITIONS = {
-  note: { title: "说明" },
-  abstract: { title: "摘要" },
-  info: { title: "信息" },
-  todo: { title: "待办" },
-  tip: { title: "提示" },
-  success: { title: "成功" },
-  question: { title: "问题" },
-  warning: { title: "警告" },
-  failure: { title: "失败" },
-  danger: { title: "危险" },
-  bug: { title: "缺陷" },
-  example: { title: "示例" },
-  quote: { title: "引用" },
-  highlight: { title: "重点", custom: true },
+  note: { title: "说明", icon: "✎" },
+  abstract: { title: "摘要", icon: "▤" },
+  info: { title: "信息", icon: "ⓘ" },
+  todo: { title: "待办", icon: "□" },
+  tip: { title: "提示", icon: "✦" },
+  success: { title: "成功", icon: "✓" },
+  question: { title: "问题", icon: "?" },
+  warning: { title: "警告", icon: "⚠" },
+  failure: { title: "失败", icon: "✕" },
+  danger: { title: "危险", icon: "⚡" },
+  bug: { title: "缺陷", icon: "⌘" },
+  example: { title: "示例", icon: "◇" },
+  quote: { title: "引用", icon: "❝" },
+  highlight: { title: "重点", icon: "✧", custom: true },
 };
 
 const CALLOUT_ALIASES = {
@@ -379,6 +379,7 @@ function transformCallouts(tokens, md, environment) {
     blockquote.attrSet("data-callout-type", originalType);
     blockquote.attrSet("data-callout-canonical", canonicalType);
     blockquote.attrSet("data-callout-title", title);
+    blockquote.attrSet("data-callout-icon", CALLOUT_DEFINITIONS[canonicalType].icon);
     blockquote.attrSet("aria-label", title);
     blockquote.attrSet("role", "note");
 
@@ -396,7 +397,8 @@ function transformCallouts(tokens, md, environment) {
           + (isUnknown ? " mg-callout-unknown" : "")
           + '" data-callout-type="' + escapeHtml(originalType)
           + '" data-callout-fold="' + foldState + '"><summary>'
-          + escapedTitle + "</summary>\n",
+          + '<span class="mg-callout-icon" aria-hidden="true">' + escapeHtml(CALLOUT_DEFINITIONS[canonicalType].icon) + "</span>"
+          + '<span class="mg-callout-summary-title">' + escapedTitle + "</span></summary>\n",
         blockquote.level,
       );
       const wrapperClose = createHtmlBlockToken("</details>\n", blockquote.level);
@@ -666,6 +668,10 @@ async function main() {
       const highlightMark = document.querySelectorAll(".markdown-body mark").length;
       const callouts = Array.from(document.querySelectorAll(".markdown-body blockquote.mg-callout"));
       const calloutTypes = callouts.map((item) => item.getAttribute("data-callout-type") || "");
+      const missingIcons = callouts
+        .filter((item) => !item.getAttribute("data-callout-icon"))
+        .map((item) => item.getAttribute("data-callout-type") || "unknown");
+      const summaryIcons = document.querySelectorAll("details.mg-callout-details > summary .mg-callout-icon").length;
       const expectedCanonical = [
         "abstract", "bug", "danger", "example", "failure", "highlight", "info",
         "note", "question", "quote", "success", "tip", "todo", "warning",
@@ -727,6 +733,8 @@ async function main() {
         highlightMark,
         calloutCount: callouts.length,
         calloutTypes,
+        missingIcons,
+        summaryIcons,
         expectedCanonical,
         missingCanonical: expectedCanonical.filter((type) => !canonicalElements[type]),
         canonicalStyles,
@@ -759,6 +767,8 @@ async function main() {
       markdownFeatureReport.markerLeaks ||
       markdownFeatureReport.highlightMark < 2 ||
       markdownFeatureReport.calloutCount < 30 ||
+      markdownFeatureReport.missingIcons.length > 0 ||
+      markdownFeatureReport.summaryIcons !== 2 ||
       markdownFeatureReport.missingCanonical.length > 0 ||
       markdownFeatureReport.uniqueCanonicalBackgrounds !== markdownFeatureReport.expectedCanonical.length ||
       markdownFeatureReport.aliasFailures.length > 0 ||
@@ -784,6 +794,8 @@ async function main() {
       removedLines: markdownFeatureReport.removedLines,
       highlightedWords: markdownFeatureReport.highlightedWords,
       calloutCount: markdownFeatureReport.calloutCount,
+      missingIcons: markdownFeatureReport.missingIcons,
+      summaryIcons: markdownFeatureReport.summaryIcons,
       canonicalStyles: markdownFeatureReport.canonicalStyles,
       aliasCount: Object.keys(markdownFeatureReport.aliases).length,
       unknownFallback: markdownFeatureReport.unknownFallback,
@@ -1179,6 +1191,8 @@ const shikiHeading = page.locator(".markdown-body h2").filter({ hasText: "6.10 �
         mermaidMaxSvgHeight: Math.max(...Array.from(document.querySelectorAll(".mermaid svg"), (element) => element.getBoundingClientRect().height)),
         mermaidMaxLabelContainerHeight: Math.max(...Array.from(document.querySelectorAll(".mermaid svg foreignObject > div"), (element) => element.getBoundingClientRect().height)),
         calloutHighlightBackground: getComputedStyle(document.querySelector(".mg-callout-highlight")).backgroundColor,
+        calloutIcons: document.querySelectorAll(".markdown-body blockquote.mg-callout[data-callout-icon]").length,
+        foldSummaryIcons: document.querySelectorAll("details.mg-callout-details > summary .mg-callout-icon").length,
         calloutCatalog: (() => {
           const types = ["abstract", "bug", "danger", "example", "failure", "highlight", "info", "note", "question", "quote", "success", "tip", "todo", "warning"];
           return Object.fromEntries(types.map((type) => {
@@ -1230,6 +1244,8 @@ const shikiHeading = page.locator(".markdown-body h2").filter({ hasText: "6.10 �
       darkStyle.mermaidMaxSvgHeight > 2500 ||
       darkStyle.mermaidMaxLabelContainerHeight > 120 ||
       darkStyle.calloutHighlightBackground !== "rgb(48, 43, 34)" ||
+      darkStyle.calloutIcons < 30 ||
+      darkStyle.foldSummaryIcons !== 2 ||
       Object.values(darkStyle.calloutCatalog).some((style) => !style || style.background === "rgba(0, 0, 0, 0)" || style.accent === "rgba(0, 0, 0, 0)") ||
       new Set(Object.values(darkStyle.calloutCatalog).map((style) => style?.background)).size !== 14 ||
       darkStyle.foldedCalloutBackground === "" ||
@@ -1289,31 +1305,6 @@ const darkShikiHeading = darkPage.locator(".markdown-body h2").filter({ hasText:
     });
 
     const darkCalloutScreenshotSections = [
-      ["6.11 GitHub 与自定义提示类型", "callouts-github-dark.png"],
-      ["6.12 Obsidian 信息与工作流类型", "callouts-core-dark.png"],
-      ["6.13 问题、失败与危险类型", "callouts-status-dark.png"],
-      ["6.14 类型别名（第一组）", "callouts-aliases-1-dark.png"],
-      ["6.15 类型别名（第二组）", "callouts-aliases-2-dark.png"],
-      ["6.16 嵌套、折叠与回退", "callouts-advanced-dark.png"],
-    ];
-
-    for (const [headingText, filename] of darkCalloutScreenshotSections) {
-      const heading = darkPage.locator(".markdown-body h2").filter({ hasText: headingText }).first();
-      if (!(await heading.count())) throw new Error("Dark callout screenshot heading not found: " + headingText);
-      await heading.evaluate((element) => {
-        window.scrollTo({
-          top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - 18),
-          behavior: "instant",
-        });
-      });
-      await darkPage.screenshot({
-        path: join(screenshotsDir, filename),
-        fullPage: false,
-        animations: "disabled",
-      });
-    }
-
-        const darkCalloutScreenshotSections = [
       ["6.13 GitHub 与自定义提示类型", "callouts-github-dark.png"],
       ["6.14 Obsidian 信息与工作流类型", "callouts-core-dark.png"],
       ["6.15 问题、失败与危险类型", "callouts-status-dark.png"],
