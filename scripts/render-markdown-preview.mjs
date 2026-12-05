@@ -764,7 +764,7 @@ async function main() {
       markdownFeatureReport.addedLines < 3 ||
       markdownFeatureReport.removedLines < 1 ||
       markdownFeatureReport.highlightedWords < 1 ||
-      markdownFeatureReport.filename !== "src/styles/typography.css" ||
+      markdownFeatureReport.filename !== "src/theme/highlighting.ts" ||
       markdownFeatureReport.markerLeaks ||
       markdownFeatureReport.highlightMark < 2 ||
       markdownFeatureReport.calloutCount < 30 ||
