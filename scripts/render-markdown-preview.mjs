@@ -100,8 +100,10 @@ function renderTocNodes(nodes) {
     const children = node.children.length
       ? "<ul>" + renderTocNodes(node.children) + "</ul>"
       : "";
+    // markdown-it-anchor stores percent-encoded Unicode directly in the DOM id.
+    // Encode it once more for href so URL fragment decoding resolves to that exact id.
     return '<li class="mg-toc-level-' + node.level + '"><a href="#' +
-      escapeHtml(node.id) + '">' + escapeHtml(node.text) + "</a>" + children + "</li>";
+      encodeURIComponent(node.id) + '">' + escapeHtml(node.text) + "</a>" + children + "</li>";
   }).join("");
 }
 
