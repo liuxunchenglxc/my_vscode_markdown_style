@@ -536,14 +536,84 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
   line-height: 1.7;
 }
 
-/* YAML/front-matter blocks where the Markdown renderer exposes them. */
+/* VS Code 1.121+: neutral Morandi styling for its native frontmatter table. */
+.markdown-body table.frontmatter {
+  display: table;
+  width: auto;
+  max-width: 100%;
+  margin: 0 0 1.5rem;
+  table-layout: auto;
+  border: 1px solid #D8DED8;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 9px;
+  background: #F5F7F4;
+  color: #59615A;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  overflow: hidden;
+}
+
+.markdown-body table.frontmatter tbody tr,
+.markdown-body table.frontmatter tbody tr:nth-child(even),
+.markdown-body table.frontmatter tbody tr:hover {
+  background: transparent !important;
+}
+
+.markdown-body table.frontmatter th,
+.markdown-body table.frontmatter td {
+  padding: 0.38rem 0.8rem;
+  border: 0 !important;
+  border-bottom: 1px solid #E1E6E0 !important;
+  background: transparent !important;
+  text-align: left;
+  vertical-align: top;
+}
+
+.markdown-body table.frontmatter th {
+  color: #758078 !important;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.markdown-body table.frontmatter td {
+  color: #505A52 !important;
+}
+
+.markdown-body table.frontmatter tr:last-child > th,
+.markdown-body table.frontmatter tr:last-child > td {
+  border-bottom: 0 !important;
+}
+
+.markdown-body table.frontmatter code {
+  padding: 0;
+  color: inherit !important;
+  background: transparent !important;
+  border: 0 !important;
+  font-family: var(--mg-font-mono);
+  font-size: 0.94em;
+}
+
+/* Alternate VS Code frontmatter presentation modes. */
 .markdown-body pre.frontmatter,
-.markdown-body .frontmatter,
 .markdown-body .yaml-frontmatter {
-  color: #817B72;
-  background: #F7F4EF;
-  border: 1px dashed #D5D8D0;
-  border-radius: 10px;
+  margin: 0 0 1.5rem;
+  padding: 0.9rem 1rem;
+  color: #696F68;
+  background: #F3F4F0;
+  border: 0;
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+.markdown-body .frontmatter-error {
+  margin: 0 0 1.5rem;
+  padding: 0.8rem 1rem;
+  color: #756B60;
+  background: #F4F1EA;
+  border: 0;
+  border-left: 3px solid #9A8B77;
+  border-radius: 0 8px 8px 0;
 }
 
 /* Compact layout on narrow preview panes. */
