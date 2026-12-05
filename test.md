@@ -6,7 +6,7 @@ date: 2026-12-06
 
 ！问题：上面这个宽度拉满。
 
-！解决：已重新核对 VS Code 内置 `Mermaid Markdown Features` 的源码。它将 Mermaid 代码围栏渲染为 `pre[style="all: unset"] > div.mermaid`，再由扩展包装成 `.mermaid-wrapper > .mermaid-content > .mermaid`；决定 SVG 配色的不是 `.mermaid` 背景 CSS，而是扩展从 `:root` 读取的 `--vscode-editor-background`、`--vscode-editorWidget-background`、`--vscode-input-background`、`--vscode-textBlockQuote-background` 和图表颜色等变量。现在浅色 CSS 与暗色 CSS 都显式提供这些变量：浅色使用豆绿、暖沙色、灰紫色区分节点层级；暗色使用近黑画布、炭灰矩形、暖灰棕菱形和灰紫节点。浏览器渲染脚本也逐项读取同一组 CSS 变量，按 VS Code 的 `theme: base` 与 `themeVariables` 映射生成 SVG，不再为浏览器单独写一套颜色。VS Code 中请保持 `markdown-mermaid.lightModeTheme` 和 `markdown-mermaid.darkModeTheme` 均为 `vscode`（默认值），内置扩展才会采用这组变量。已将新版 VS Code 的 `table.frontmatter` 设置为 `width: 100%` 和 `table-layout: fixed`，让 YAML 元数据表格铺满预览内容区域。CSS 和 Actions 浏览器预览使用同一宽度规则，并在构建时检查表格宽度与正文内容宽度一致。
+！解决：已将新版 VS Code 的 `table.frontmatter` 设置为 `width: 100%` 和 `table-layout: fixed`，让 YAML 元数据表格铺满预览内容区域。CSS 和 Actions 浏览器预览使用同一宽度规则，并在构建时检查表格宽度与正文内容宽度一致。
 
 ！问题：`Markdown All in One: Create Table of Contents` 这个列表太呆了。VSCode的md能内嵌js吗？如果不能，是不是浏览器渲染可以加入针对`[TOC]`标签的渲染，然后你模仿`Original theme: https://github.com/Kitsunee-CN/MorandiGarden`这个仓库硬生生渲染出来一个目录出来？这样css里面就放样式，js把`[TOC]`置换成html代码就行了，js与css分离。不知道是否可行。后面大不了我用浏览器渲染出PDF，不用VSCode插件了。或者VSCode插件有更牛B的目录？我不知道，你自己看着弄吧。
 
@@ -536,7 +536,7 @@ $$
 
 ！问题：这个浅色主题修一下，现在VSCode渲染的黑黢黢的。借助莫兰迪颜色，弄一个浅色的流程图，菱形一个颜色，矩形一个颜色，还有啥块来着？反正你自己看着弄。顺带把成果同步到暗色主题。但是啊，我发现VSCode渲染的颜色和你在浏览器中渲染的颜色不一样。这个暗色主题颜色和浅色主题一样也是黑黢黢的。是不是VSCode的DOM不一样？当然，浏览器渲染你给我弄好，将来我还打算用浏览器渲染弄其他的事情呢。你重新查一下VSCode的渲染DOM，应该是你写的css没有应用到VSCode上。
 
-！解决：
+！解决：已重新核对 VS Code 内置 `Mermaid Markdown Features` 的源码。它将 Mermaid 代码围栏渲染为 `pre[style="all: unset"] > div.mermaid`，再由扩展包装成 `.mermaid-wrapper > .mermaid-content > .mermaid`；决定 SVG 配色的不是 `.mermaid` 背景 CSS，而是扩展从 `:root` 读取的 `--vscode-editor-background`、`--vscode-editorWidget-background`、`--vscode-input-background`、`--vscode-textBlockQuote-background` 和图表颜色等变量。现在浅色 CSS 与暗色 CSS 都显式提供这些变量：浅色使用豆绿、暖沙色、灰紫色区分节点层级；暗色使用近黑画布、炭灰矩形、暖灰棕菱形和灰紫节点。浏览器渲染脚本也逐项读取同一组 CSS 变量，按 VS Code 的 `theme: base` 与 `themeVariables` 映射生成 SVG，不再为浏览器单独写一套颜色。VS Code 中请保持 `markdown-mermaid.lightModeTheme` 和 `markdown-mermaid.darkModeTheme` 均为 `vscode`（默认值），内置扩展才会采用这组变量。
 
 ## 8.1 普通流程图
 
