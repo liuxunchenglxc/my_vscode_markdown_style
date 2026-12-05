@@ -6,15 +6,15 @@ date: 2026-12-06
 
 ！问题：上面这个被VSCode渲染出来太丑了，什么红绿配色，我服了。
 
-！解决：GPT?
+！解决：这是新版 VS Code 默认的 YAML Front Matter 展示方式。`markdown.preview.frontMatter` 默认值为 `table`，VS Code 会生成 `table.frontmatter`，而旧主题没有针对这个原生表格编写样式，导致它继承了普通表格的绿色边框和颜色。现在已为 `table.frontmatter` 单独设计中性莫兰迪样式，使用低对比度灰绿色标签与暖灰正文，避免红绿撞色。也可以在 VS Code 设置中将 `markdown.preview.frontMatter` 改为 `codeBlock` 或 `hide`。
 
 ！问题：我更新了VSCode版本，现在很多问题都没有了，但是，现在有没有目录的绘制语法？类似Typora的`[TOC]`之类的？
 
-！解决：GPT?
+！解决：VS Code 原生 Markdown Preview 没有 Typora 的 `[TOC]` 自动目录指令。推荐安装 **Markdown All in One**（扩展 ID：`yzhang.markdown-all-in-one`），在命令面板执行 `Markdown All in One: Create Table of Contents`。它会插入普通 Markdown 链接列表，默认在保存文件时自动更新；需要手动更新时执行 `Markdown All in One: Update Table of Contents`。因此不必依赖专有的 `[TOC]` 语法，生成的目录也能在 GitHub 等普通 Markdown 渲染器中使用。
 
 ！问题：现在问题已经非常少了。你能否再给我写一份暗黑主题的CSS？还是莫兰迪配色，但是借助HSV还是啥玩意来着，通过把现有颜色的亮度（还是明度）啥的给颠倒一下什么的，应该就是暗色主题？我不知道，反正你自己看着办。弄好了，文件就命名为`morandi-dark-vscode.css`
 
-！解决：GPT?
+！解决：已新增 `morandi-dark-vscode.css`。暗色版保留原版棕、绿、紫、蓝灰、暖灰和玫瑰色的色相关系，按照 HSV 明度反转的思路将浅色纸面转换为深色表面、深色文字转换为浅色文字，并对链接、标题和代码高亮做对比度补偿；饱和度保持克制，避免变成霓虹色。Actions 现在会同时生成浅色与暗色 HTML、PDF 和截图。使用时将 `markdown.styles` 中的浅色 CSS CDN 地址替换为 `morandi-dark-vscode.css` 对应的 CDN 地址即可。
 
 # MorandiGarden
 ## Markdown Style Showcase
@@ -585,7 +585,7 @@ flowchart LR
 
 ！问题：VSCode没有渲染脚注。。。
 
-！解决：GPT?
+！解决：VS Code 原生 Markdown Preview 默认按 CommonMark 渲染，`[^1]` 脚注语法需要额外扩展。安装 **Markdown Footnotes**（扩展 ID：`bierner.markdown-footnotes`）即可为内置预览添加脚注解析；也可以安装扩展包 `bierner.github-markdown-preview`，其中包含该脚注扩展。仓库 CSS 已经包含 `.footnotes` / `section.footnotes` 的样式，Actions 的 HTML/PDF 渲染也已启用 `markdown-it-footnote`。注意：CSS 本身不能让 VS Code 原生解析器识别脚注语法。
 
 Markdown 是一种轻量级标记语言[^1]。
 
@@ -717,14 +717,16 @@ https://github.com/liuxunchenglxc/my_vscode_markdown_style/blob/main/morandi-vsc
 | Horizontal Rules | PASS |
 | Images | PASS |
 | VSCode 当前行标记（浅/深色） | PASS（CSS 规则） |
+| Front Matter（浅/深色） | PASS（浏览器计算样式） |
+| 暗色主题基础色与表面色 | PASS（浏览器计算样式） |
 | 列表竖向引导线 | PASS |
 | 代码块绿色边框 | PASS |
-| Mermaid SVG 渲染 | PASS（浏览器测试） |
+| Mermaid SVG 渲染（浅/深色） | PASS（浏览器测试） |
 | KaTeX（$ / $$ 分隔符） | PASS（浏览器测试） |
 | 超宽图片（8:3） | PASS（加载后检查比例） |
-| 浏览器整页与局部截图 | PASS |
-| Footnotes | PASS |
-| TOC Extension | PASS |
+| 浏览器整页与局部截图（浅/深色） | PASS |
+| Footnotes | PASS（Actions；VSCode 需扩展） |
+| TOC | PASS（Markdown All in One 扩展；非原生语法） |
 | Responsive Layout | PASS |
 | PDF Print | MANUAL |
 

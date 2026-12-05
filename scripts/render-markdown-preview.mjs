@@ -17,6 +17,7 @@ const require = createRequire(import.meta.url);
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const markdownPath = join(rootDir, "test.md");
 const stylesheetPath = join(rootDir, "morandi-vscode.css");
+const darkStylesheetPath = join(rootDir, "morandi-dark-vscode.css");
 const outputDir = join(rootDir, "preview-output");
 const assetsDir = join(outputDir, "assets");
 const screenshotsDir = join(outputDir, "screenshots");
@@ -40,8 +41,22 @@ function extractFrontmatter(source) {
   const titleMatch = match[1].match(/^title:\s*(.+)$/m);
   const title = titleMatch?.[1]?.trim().replace(/^["']|["']$/g, "") || "Markdown Preview";
 
+  const rows = match[1]
+    .split(/\r?\n/)
+    .map((line) => line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/))
+    .filter(Boolean)
+    .map((entry) => {
+      const key = escapeHtml(entry[1]);
+      const rawValue = entry[2].trim().replace(/^["']|["']$/g, "");
+      return "<tr><th>" + key + "</th><td>" + escapeHtml(rawValue) + "</td></tr>";
+    })
+    .join("");
+
   return {
-    frontmatter: '<pre class="frontmatter"><code>' + escapeHtml(match[1]) + "</code></pre>\n",
+    // Match VS Code's current native frontmatter DOM: table.frontmatter > tbody > tr > th + td.
+    frontmatter: rows
+      ? '<table class="frontmatter" title="Frontmatter"><tbody>' + rows + "</tbody></table>\n"
+      : "",
     markdown: source.slice(match[0].length),
     title,
   };
@@ -125,6 +140,7 @@ async function main() {
   const mermaidDist = dirname(require.resolve("mermaid"));
 
   await copyFile(stylesheetPath, join(assetsDir, "morandi-vscode.css"));
+  await copyFile(darkStylesheetPath, join(assetsDir, "morandi-dark-vscode.css"));
   await copyFile(join(katexDist, "katex.min.css"), join(assetsDir, "katex.min.css"));
   await cp(join(katexDist, "fonts"), join(assetsDir, "fonts"), { recursive: true });
   await copyFile(join(mermaidDist, "mermaid.min.js"), join(assetsDir, "mermaid.min.js"));
@@ -150,10 +166,36 @@ async function main() {
     "    (async () => {",
     "      try {",
     '        if (!window.mermaid) throw new Error("Mermaid bundle did not load.");',
+    "        const darkMode = document.body.classList.contains('vscode-dark');",
     "        window.mermaid.initialize({",
     "          startOnLoad: false,",
     '          securityLevel: "loose",',
-    '          theme: "neutral",',
+    '          theme: darkMode ? "base" : "neutral",',
+    "          ...(darkMode ? {",
+    "            themeVariables: {",
+    "              darkMode: true,",
+    '              background: "#232923",',
+    '              primaryColor: "#354238",',
+    '              primaryTextColor: "#E1E5DD",',
+    '              primaryBorderColor: "#AFC7B1",',
+    '              lineColor: "#B7C7B9",',
+    '              secondaryColor: "#3C3A31",',
+    '              secondaryTextColor: "#E2DDCE",',
+    '              secondaryBorderColor: "#C7B28E",',
+    '              tertiaryColor: "#3E3848",',
+    '              tertiaryTextColor: "#E2DAEB",',
+    '              tertiaryBorderColor: "#BFAED0",',
+    '              mainBkg: "#354238",',
+    '              secondBkg: "#3C3A31",',
+    '              tertiaryBkg: "#3E3848",',
+    '              clusterBkg: "#2B332D",',
+    '              clusterBorder: "#566B5B",',
+    '              edgeLabelBackground: "#303831",',
+    '              titleColor: "#D9B6A1",',
+    '              fontFamily: "Arial, Noto Sans CJK SC, sans-serif",',
+    '              fontSize: "14px",',
+    "            },",
+    "          } : {}),",
     "        });",
     '        await window.mermaid.run({ querySelector: ".mermaid" });',
     "        await document.fonts.ready;",
@@ -171,8 +213,15 @@ async function main() {
   ].join("\n");
 
   const htmlPath = join(outputDir, "test-preview.html");
+  const darkHtmlPath = join(outputDir, "test-preview-dark.html");
   const pdfPath = join(outputDir, "test-preview.pdf");
+  const darkPdfPath = join(outputDir, "test-preview-dark.pdf");
+  const darkHtml = html
+    .replace("./assets/morandi-vscode.css", "./assets/morandi-dark-vscode.css")
+    .replace('<meta name="color-scheme" content="light">', '<meta name="color-scheme" content="dark">')
+    .replace('<body class="vscode-body"', '<body class="vscode-body vscode-dark"');
   await writeFile(htmlPath, html, "utf8");
+  await writeFile(darkHtmlPath, darkHtml, "utf8");
 
   const browser = await chromium.launch({
     headless: true,
@@ -228,6 +277,41 @@ async function main() {
     }
 
     console.log("Math / Mermaid / list checks passed: " + JSON.stringify(renderStats));
+
+    const frontmatterStyle = await page.evaluate(() => {
+      const table = document.querySelector(".markdown-body table.frontmatter");
+      const key = table?.querySelector("th");
+      const value = table?.querySelector("td");
+      if (!table || !key || !value) {
+        throw new Error("Native frontmatter table was not rendered.");
+      }
+
+      return {
+        tagName: table.tagName,
+        background: getComputedStyle(table).backgroundColor,
+        border: getComputedStyle(table).borderTopColor,
+        keyColor: getComputedStyle(key).color,
+        valueColor: getComputedStyle(value).color,
+        rowCount: table.querySelectorAll("tbody > tr").length,
+      };
+    });
+
+    if (
+      frontmatterStyle.tagName !== "TABLE" ||
+      frontmatterStyle.background !== "rgb(245, 247, 244)" ||
+      frontmatterStyle.border !== "rgb(216, 222, 216)" ||
+      frontmatterStyle.keyColor !== "rgb(102, 115, 106)" ||
+      frontmatterStyle.valueColor !== "rgb(80, 90, 82)" ||
+      frontmatterStyle.rowCount !== 3
+    ) {
+      throw new Error("Unexpected light frontmatter style: " + JSON.stringify(frontmatterStyle));
+    }
+
+    console.log("Light frontmatter table check passed: " + JSON.stringify(frontmatterStyle));
+    await page.locator("table.frontmatter").screenshot({
+      path: join(screenshotsDir, "frontmatter-light.png"),
+      animations: "disabled",
+    });
 
     // Test the same code-element shape used by VS Code: language-* class, no .hljs root class.
     const codeBlockStyle = await page.evaluate(() => {
@@ -389,8 +473,136 @@ async function main() {
       displayHeaderFooter: false,
     });
 
-    console.log("HTML preview: " + htmlPath);
-    console.log("PDF preview:  " + pdfPath);
+    const darkPage = await browser.newPage({
+      viewport: { width: 1440, height: 1000 },
+      deviceScaleFactor: 1,
+    });
+    darkPage.on("pageerror", (error) => {
+      console.error("Dark preview page error:", error);
+    });
+
+    await darkPage.goto(pathToFileURL(darkHtmlPath).href, {
+      waitUntil: "domcontentloaded",
+    });
+    await darkPage.waitForFunction(
+      () => document.documentElement.dataset.previewReady === "true",
+      null,
+      { timeout: 90_000 },
+    );
+
+    const darkRenderError = await darkPage.evaluate(
+      () => document.documentElement.dataset.previewError || "",
+    );
+    if (darkRenderError) {
+      throw new Error("Dark browser renderer reported an error: " + darkRenderError);
+    }
+
+    const darkStyle = await darkPage.evaluate(() => {
+      const body = document.body;
+      const frontmatter = document.querySelector("table.frontmatter");
+      const frontmatterKey = frontmatter?.querySelector("th");
+      const frontmatterValue = frontmatter?.querySelector("td");
+      const codeBlock = document.querySelector(".markdown-body pre:not(.mermaid)");
+
+      return {
+        bodyBackground: getComputedStyle(body).backgroundColor,
+        bodyText: getComputedStyle(body).color,
+        frontmatterBackground: frontmatter ? getComputedStyle(frontmatter).backgroundColor : null,
+        frontmatterKey: frontmatterKey ? getComputedStyle(frontmatterKey).color : null,
+        frontmatterValue: frontmatterValue ? getComputedStyle(frontmatterValue).color : null,
+        codeBackground: codeBlock ? getComputedStyle(codeBlock).backgroundColor : null,
+        katex: document.querySelectorAll(".katex").length,
+        mermaidSvgs: document.querySelectorAll(".mermaid svg").length,
+        listGuideContent: getComputedStyle(
+          document.querySelector(".markdown-body ul > li"),
+          "::before",
+        ).content,
+      };
+    });
+
+    if (
+      darkStyle.bodyBackground !== "rgb(35, 41, 35)" ||
+      darkStyle.bodyText !== "rgb(220, 225, 217)" ||
+      darkStyle.frontmatterBackground !== "rgb(43, 51, 45)" ||
+      darkStyle.frontmatterKey !== "rgb(170, 183, 172)" ||
+      darkStyle.frontmatterValue !== "rgb(210, 217, 208)" ||
+      darkStyle.codeBackground !== "rgb(45, 56, 49)" ||
+      darkStyle.katex < 8 ||
+      darkStyle.mermaidSvgs < 2 ||
+      (darkStyle.listGuideContent !== "none" && darkStyle.listGuideContent !== "normal")
+    ) {
+      throw new Error("Dark theme visual checks failed: " + JSON.stringify(darkStyle));
+    }
+
+    console.log("Dark theme / frontmatter / code checks passed: " + JSON.stringify(darkStyle));
+
+    await darkPage.evaluate(async () => {
+      await document.fonts.ready;
+      await Promise.race([
+        Promise.all(
+          Array.from(document.images, (image) =>
+            image.decode().catch(() => undefined),
+          ),
+        ),
+        new Promise((resolve) => setTimeout(resolve, 10_000)),
+      ]);
+    });
+
+    await darkPage.evaluate(() => window.scrollTo(0, 0));
+    await darkPage.screenshot({
+      path: join(screenshotsDir, "overview-dark.png"),
+      fullPage: false,
+      animations: "disabled",
+    });
+    await darkPage.screenshot({
+      path: join(screenshotsDir, "full-page-dark.png"),
+      fullPage: true,
+      animations: "disabled",
+    });
+    await darkPage.locator("table.frontmatter").screenshot({
+      path: join(screenshotsDir, "frontmatter-dark.png"),
+      animations: "disabled",
+    });
+
+    const darkScreenshotSections = [
+      ["06. Code Highlighting", "code-blocks-dark.png"],
+      ["07. Mathematical Formulas", "math-dark.png"],
+      ["08. Mermaid", "mermaid-dark.png"],
+    ];
+
+    for (const [headingText, filename] of darkScreenshotSections) {
+      const heading = darkPage.locator(".markdown-body h1").filter({ hasText: headingText }).first();
+      if (!(await heading.count())) {
+        throw new Error("Dark screenshot heading not found: " + headingText);
+      }
+
+      await heading.evaluate((element) => {
+        window.scrollTo({
+          top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - 18),
+          behavior: "instant",
+        });
+      });
+      await darkPage.screenshot({
+        path: join(screenshotsDir, filename),
+        fullPage: false,
+        animations: "disabled",
+      });
+    }
+
+    await darkPage.pdf({
+      path: darkPdfPath,
+      format: "A4",
+      printBackground: true,
+      preferCSSPageSize: true,
+      displayHeaderFooter: false,
+    });
+
+    await darkPage.close();
+
+    console.log("HTML preview (light): " + htmlPath);
+    console.log("PDF preview (light):  " + pdfPath);
+    console.log("HTML preview (dark):  " + darkHtmlPath);
+    console.log("PDF preview (dark):   " + darkPdfPath);
   } finally {
     await browser.close();
   }
