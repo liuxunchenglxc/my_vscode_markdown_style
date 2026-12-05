@@ -30,17 +30,17 @@ function escapeHtml(value) {
 }
 
 function extractFrontmatter(source) {
-  const match = source.match(/^---\\r?\\n([\\s\\S]*?)\\r?\\n---(?:\\r?\\n|$)/);
+  const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
 
   if (!match) {
     return { frontmatter: "", markdown: source, title: "Markdown Preview" };
   }
 
-  const titleMatch = match[1].match(/^title:\\s*(.+)$/m);
+  const titleMatch = match[1].match(/^title:\s*(.+)$/m);
   const title = titleMatch?.[1]?.trim().replace(/^["']|["']$/g, "") || "Markdown Preview";
 
   return {
-    frontmatter: `<pre class="frontmatter"><code>${escapeHtml(match[1])}</code></pre>\\n`,
+    frontmatter: '<pre class="frontmatter"><code>' + escapeHtml(match[1]) + "</code></pre>\n",
     markdown: source.slice(match[0].length),
     title,
   };
@@ -48,10 +48,10 @@ function extractFrontmatter(source) {
 
 function highlightFence(tokens, index) {
   const token = tokens[index];
-  const language = (token.info || "").trim().split(/\\s+/)[0].toLowerCase();
+  const language = (token.info || "").trim().split(/\s+/)[0].toLowerCase();
 
   if (language === "mermaid") {
-    return `<pre class="mermaid">${escapeHtml(token.content)}</pre>\\n`;
+    return '<pre class="mermaid">' + escapeHtml(token.content) + "</pre>\n";
   }
 
   const safeLanguage = language.replace(/[^a-z0-9_-]/g, "");
@@ -62,8 +62,8 @@ function highlightFence(tokens, index) {
       }).value
     : escapeHtml(token.content);
 
-  const languageClass = safeLanguage ? ` language-${safeLanguage}` : "";
-  return `<pre><code class="hljs${languageClass}">${highlighted}</code></pre>\\n`;
+  const languageClass = safeLanguage ? " language-" + safeLanguage : "";
+  return '<pre><code class="hljs' + languageClass + '">' + highlighted + "</code></pre>\n";
 }
 
 function markTableOfContents(tokens) {
@@ -87,7 +87,6 @@ function markTableOfContents(tokens) {
 
 async function main() {
   const source = await readFile(markdownPath, "utf8");
-  const stylesheet = await readFile(stylesheetPath, "utf8");
   const { frontmatter, markdown, title } = extractFrontmatter(source);
 
   const md = new MarkdownIt({
@@ -128,45 +127,46 @@ async function main() {
   await cp(join(katexDist, "fonts"), join(assetsDir, "fonts"), { recursive: true });
   await copyFile(join(mermaidDist, "mermaid.min.js"), join(assetsDir, "mermaid.min.js"));
 
-  const html = `<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>${escapeHtml(title)} — MorandiGarden</title>
-  <link rel="stylesheet" href="./assets/katex.min.css">
-  <link rel="stylesheet" href="./assets/morandi-vscode.css">
-</head>
-<body class="vscode-body" style="margin: 0">
-  <main class="markdown-body">
-    ${frontmatter}
-    ${articleHtml}
-  </main>
-  <script src="./assets/mermaid.min.js"></script>
-  <script>
-    (async () => {
-      try {
-        if (window.mermaid) {
-          window.mermaid.initialize({
-            startOnLoad: false,
-            securityLevel: "loose",
-            theme: "neutral",
-          });
-          await window.mermaid.run({ querySelector: ".mermaid" });
-        }
-        await document.fonts.ready;
-        document.documentElement.dataset.previewReady = "true";
-      } catch (error) {
-        console.error("Markdown preview rendering failed:", error);
-        document.documentElement.dataset.previewError = String(error);
-        document.documentElement.dataset.previewReady = "true";
-      }
-    })();
-  </script>
-</body>
-</html>
-`;
+  const html = [
+    "<!doctype html>",
+    '<html lang="zh-CN">',
+    "<head>",
+    '  <meta charset="utf-8">',
+    '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+    '  <meta name="color-scheme" content="light">',
+    "  <title>" + escapeHtml(title) + " — MorandiGarden</title>",
+    '  <link rel="stylesheet" href="./assets/katex.min.css">',
+    '  <link rel="stylesheet" href="./assets/morandi-vscode.css">',
+    "</head>",
+    '<body class="vscode-body" style="margin: 0">',
+    '  <main class="markdown-body">',
+    "    " + frontmatter.trim(),
+    articleHtml,
+    "  </main>",
+    '  <script src="./assets/mermaid.min.js"></script>',
+    "  <script>",
+    "    (async () => {",
+    "      try {",
+    '        if (!window.mermaid) throw new Error("Mermaid bundle did not load.");',
+    "        window.mermaid.initialize({",
+    "          startOnLoad: false,",
+    '          securityLevel: "loose",',
+    '          theme: "neutral",',
+    "        });",
+    '        await window.mermaid.run({ querySelector: ".mermaid" });',
+    "        await document.fonts.ready;",
+    '        document.documentElement.dataset.previewReady = "true";',
+    "      } catch (error) {",
+    '        console.error("Markdown preview rendering failed:", error);',
+    '        document.documentElement.dataset.previewError = String(error);',
+    '        document.documentElement.dataset.previewReady = "true";',
+    "      }",
+    "    })();",
+    "  </script>",
+    "</body>",
+    "</html>",
+    "",
+  ].join("\n");
 
   const htmlPath = join(outputDir, "test-preview.html");
   const pdfPath = join(outputDir, "test-preview.pdf");
@@ -201,7 +201,7 @@ async function main() {
       () => document.documentElement.dataset.previewError || "",
     );
     if (renderError) {
-      throw new Error(`Browser renderer reported an error: ${renderError}`);
+      throw new Error("Browser renderer reported an error: " + renderError);
     }
 
     await page.evaluate(async () => {
@@ -224,8 +224,8 @@ async function main() {
       displayHeaderFooter: false,
     });
 
-    console.log(`HTML preview: ${htmlPath}`);
-    console.log(`PDF preview:  ${pdfPath}`);
+    console.log("HTML preview: " + htmlPath);
+    console.log("PDF preview:  " + pdfPath);
   } finally {
     await browser.close();
   }
