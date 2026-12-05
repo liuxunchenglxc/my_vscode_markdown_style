@@ -1009,26 +1009,20 @@ body.vscode-dark .markdown-body pre.shiki code span[style*="--shiki-dark"] {
 }
 
 
-/* Center Mermaid labels inside the SVG foreignObject box.
-   The built-in Mermaid extension wraps the generated SVG without changing this DOM. */
+/* Preserve Mermaid's intrinsic foreignObject measurement.
+   Mermaid measures the inner div's natural bounding box, then centers that box with
+   an SVG translate(-width/2, -height/2). Do not force 100% heights or flex sizing here:
+   those rules feed back into getBoundingClientRect() and inflate the node geometry. */
 .markdown-body .mermaid svg foreignObject > div {
   box-sizing: border-box;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 100% !important;
-  height: 100% !important;
+  width: 100%;
   text-align: center !important;
 }
 
 .markdown-body .mermaid svg foreignObject .nodeLabel,
 .markdown-body .mermaid svg foreignObject .label {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 100% !important;
-  height: 100% !important;
+  box-sizing: border-box;
+  max-width: 100%;
   text-align: center !important;
 }
 
@@ -1039,7 +1033,6 @@ body.vscode-dark .markdown-body pre.shiki code span[style*="--shiki-dark"] {
   width: 100%;
   height: auto !important;
   min-height: 0 !important;
-  flex: 0 0 auto !important;
   margin: 0 !important;
   padding: 0 !important;
   text-align: center !important;

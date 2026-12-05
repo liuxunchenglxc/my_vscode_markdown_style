@@ -650,13 +650,6 @@ async function main() {
         paragraphMarginTop: paragraphStyle?.marginTop || "",
         paragraphMarginBottom: paragraphStyle?.marginBottom || "",
         foreignObjectOverflow: foreignObject ? getComputedStyle(foreignObject).overflow : "",
-        containerDisplay: containerStyle?.display || "",
-        containerAlignItems: containerStyle?.alignItems || "",
-        containerJustifyContent: containerStyle?.justifyContent || "",
-        labelDisplay: labelStyle?.display || "",
-        labelAlignItems: labelStyle?.alignItems || "",
-        labelJustifyContent: labelStyle?.justifyContent || "",
-        paragraphTextAlign: paragraphStyle?.textAlign || "",
         maxVerticalCenterOffset: centerOffsets.length ? Math.max(...centerOffsets) : null,
         maxForeignObjectHeight: foreignObjectHeights.length ? Math.max(...foreignObjectHeights) : null,
         maxSvgHeight: svgHeights.length ? Math.max(...svgHeights) : null,
@@ -672,13 +665,6 @@ async function main() {
       mermaidTypography.paragraphMarginTop !== "0px" ||
       mermaidTypography.paragraphMarginBottom !== "0px" ||
       mermaidTypography.foreignObjectOverflow !== "visible" ||
-      mermaidTypography.containerDisplay !== "flex" ||
-      mermaidTypography.containerAlignItems !== "center" ||
-      mermaidTypography.containerJustifyContent !== "center" ||
-      mermaidTypography.labelDisplay !== "flex" ||
-      mermaidTypography.labelAlignItems !== "center" ||
-      mermaidTypography.labelJustifyContent !== "center" ||
-      mermaidTypography.paragraphTextAlign !== "center" ||
       mermaidTypography.maxVerticalCenterOffset === null ||
       mermaidTypography.maxVerticalCenterOffset > 4 ||
       mermaidTypography.maxForeignObjectHeight === null ||
@@ -954,13 +940,6 @@ async function main() {
         mermaidLabelLineHeight: (() => { const el = document.querySelector(".mermaid svg foreignObject .nodeLabel, .mermaid svg foreignObject .label"); return el ? getComputedStyle(el).lineHeight : ""; })(),
         mermaidLabelParagraphMargin: (() => { const el = document.querySelector(".mermaid svg foreignObject .nodeLabel p, .mermaid svg foreignObject .label p"); return el ? getComputedStyle(el).marginTop : ""; })(),
         mermaidForeignObjectOverflow: (() => { const label = document.querySelector(".mermaid svg foreignObject .nodeLabel, .mermaid svg foreignObject .label"); const el = label?.closest("foreignObject"); return el ? getComputedStyle(el).overflow : ""; })(),
-        mermaidContainerDisplay: (() => { const label = document.querySelector(".mermaid svg foreignObject .nodeLabel, .mermaid svg foreignObject .label"); const parent = label?.closest("foreignObject")?.querySelector(":scope > div"); return parent ? getComputedStyle(parent).display : ""; })(),
-        mermaidContainerAlignItems: (() => { const label = document.querySelector(".mermaid svg foreignObject .nodeLabel, .mermaid svg foreignObject .label"); const parent = label?.closest("foreignObject")?.querySelector(":scope > div"); return parent ? getComputedStyle(parent).alignItems : ""; })(),
-        mermaidContainerJustifyContent: (() => { const label = document.querySelector(".mermaid svg foreignObject .nodeLabel, .mermaid svg foreignObject .label"); const parent = label?.closest("foreignObject")?.querySelector(":scope > div"); return parent ? getComputedStyle(parent).justifyContent : ""; })(),
-        mermaidLabelDisplay: (() => { const el = document.querySelector(".mermaid svg foreignObject .nodeLabel, .mermaid svg foreignObject .label"); return el ? getComputedStyle(el).display : ""; })(),
-        mermaidLabelAlignItems: (() => { const el = document.querySelector(".mermaid svg foreignObject .nodeLabel, .mermaid svg foreignObject .label"); return el ? getComputedStyle(el).alignItems : ""; })(),
-        mermaidLabelJustifyContent: (() => { const el = document.querySelector(".mermaid svg foreignObject .nodeLabel, .mermaid svg foreignObject .label"); return el ? getComputedStyle(el).justifyContent : ""; })(),
-        mermaidParagraphTextAlign: (() => { const el = document.querySelector(".mermaid svg foreignObject .nodeLabel p, .mermaid svg foreignObject .label p"); return el ? getComputedStyle(el).textAlign : ""; })(),
         mermaidVerticalCenterOffset: (() => {
           const offsets = Array.from(document.querySelectorAll(".mermaid svg g.node foreignObject .nodeLabel, .mermaid svg g.node foreignObject .label"))
             .map((nodeLabel) => { const outer = nodeLabel.closest("foreignObject"); const range = document.createRange(); range.selectNodeContents(nodeLabel); const textRect = range.getBoundingClientRect(); const outerRect = outer?.getBoundingClientRect(); return outerRect && textRect.height ? Math.abs((textRect.top + textRect.height / 2) - (outerRect.top + outerRect.height / 2)) : null; })
@@ -969,6 +948,7 @@ async function main() {
         })(),
         mermaidMaxForeignObjectHeight: Math.max(...Array.from(document.querySelectorAll(".mermaid svg foreignObject"), (element) => element.getBoundingClientRect().height)),
         mermaidMaxSvgHeight: Math.max(...Array.from(document.querySelectorAll(".mermaid svg"), (element) => element.getBoundingClientRect().height)),
+        mermaidMaxLabelContainerHeight: Math.max(...Array.from(document.querySelectorAll(".mermaid svg foreignObject > div"), (element) => element.getBoundingClientRect().height)),
         calloutHighlightBackground: getComputedStyle(document.querySelector(".mg-callout-highlight")).backgroundColor,
         mermaidNodeFills: Array.from(new Set(Array.from(document.querySelectorAll(".mermaid svg .node rect, .mermaid svg .node polygon, .mermaid svg .node circle, .mermaid svg .node ellipse")).map((shape) => getComputedStyle(shape).fill))),
         mermaidRectFills: Array.from(new Set(Array.from(document.querySelectorAll(".mermaid svg .node rect")).map((shape) => getComputedStyle(shape).fill))),
@@ -1003,17 +983,11 @@ async function main() {
       Math.abs(parseFloat(darkStyle.mermaidLabelLineHeight) - 16.8) > 0.3 ||
       darkStyle.mermaidLabelParagraphMargin !== "0px" ||
       darkStyle.mermaidForeignObjectOverflow !== "visible" ||
-      darkStyle.mermaidContainerDisplay !== "flex" ||
-      darkStyle.mermaidContainerAlignItems !== "center" ||
-      darkStyle.mermaidContainerJustifyContent !== "center" ||
-      darkStyle.mermaidLabelDisplay !== "flex" ||
-      darkStyle.mermaidLabelAlignItems !== "center" ||
-      darkStyle.mermaidLabelJustifyContent !== "center" ||
-      darkStyle.mermaidParagraphTextAlign !== "center" ||
       darkStyle.mermaidVerticalCenterOffset === null ||
       darkStyle.mermaidVerticalCenterOffset > 4 ||
       darkStyle.mermaidMaxForeignObjectHeight > 120 ||
       darkStyle.mermaidMaxSvgHeight > 2500 ||
+      darkStyle.mermaidMaxLabelContainerHeight > 120 ||
       darkStyle.calloutHighlightBackground !== "rgb(48, 43, 34)" ||
       !darkStyle.mermaidRectFills.includes("rgb(43, 43, 43)") ||
       !darkStyle.mermaidPolygonFills.includes("rgb(51, 47, 42)") ||
