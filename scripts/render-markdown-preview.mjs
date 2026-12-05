@@ -708,6 +708,20 @@ async function main() {
       });
     }
 
+    const calloutHeading = page.locator(".markdown-body h2").filter({ hasText: "6.11 行内重点与提示框" }).first();
+    if (!(await calloutHeading.count())) throw new Error("Callout showcase heading not found.");
+    await calloutHeading.evaluate((element) => {
+      window.scrollTo({
+        top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - 18),
+        behavior: "instant",
+      });
+    });
+    await page.screenshot({
+      path: join(screenshotsDir, "callouts.png"),
+      fullPage: false,
+      animations: "disabled",
+    });
+
     // Simulate VS Code's current-line marker wrapper to verify its theme-aware grayscale CSS.
     await page.addStyleTag({
       content: [
@@ -811,7 +825,8 @@ async function main() {
         mermaidLabelFontSize: (() => { const el = document.querySelector(".mermaid svg foreignObject .nodeLabel, .mermaid svg foreignObject .label"); return el ? getComputedStyle(el).fontSize : ""; })(),
         mermaidLabelLineHeight: (() => { const el = document.querySelector(".mermaid svg foreignObject .nodeLabel, .mermaid svg foreignObject .label"); return el ? getComputedStyle(el).lineHeight : ""; })(),
         mermaidLabelParagraphMargin: (() => { const el = document.querySelector(".mermaid svg foreignObject .nodeLabel p, .mermaid svg foreignObject .label p"); return el ? getComputedStyle(el).marginTop : ""; })(),
-        mermaidForeignObjectOverflow: (() => { const el = document.querySelector(".mermaid svg foreignObject"); return el ? getComputedStyle(el).overflow : ""; })(),
+        mermaidForeignObjectOverflow: (() => { const label = document.querySelector(".mermaid svg foreignObject .nodeLabel, .mermaid svg foreignObject .label"); const el = label?.closest("foreignObject"); return el ? getComputedStyle(el).overflow : ""; })(),
+        calloutHighlightBackground: getComputedStyle(document.querySelector(".mg-callout-highlight")).backgroundColor,
         mermaidNodeFills: Array.from(new Set(Array.from(document.querySelectorAll(".mermaid svg .node rect, .mermaid svg .node polygon, .mermaid svg .node circle, .mermaid svg .node ellipse")).map((shape) => getComputedStyle(shape).fill))),
         mermaidRectFills: Array.from(new Set(Array.from(document.querySelectorAll(".mermaid svg .node rect")).map((shape) => getComputedStyle(shape).fill))),
         mermaidPolygonFills: Array.from(new Set(Array.from(document.querySelectorAll(".mermaid svg .node polygon")).map((shape) => getComputedStyle(shape).fill))),
@@ -845,6 +860,7 @@ async function main() {
       Math.abs(parseFloat(darkStyle.mermaidLabelLineHeight) - 16.8) > 0.3 ||
       darkStyle.mermaidLabelParagraphMargin !== "0px" ||
       darkStyle.mermaidForeignObjectOverflow !== "visible" ||
+      darkStyle.calloutHighlightBackground !== "rgb(48, 43, 34)" ||
       !darkStyle.mermaidRectFills.includes("rgb(43, 43, 43)") ||
       !darkStyle.mermaidPolygonFills.includes("rgb(51, 47, 42)") ||
       !darkStyle.mermaidEllipseFills.includes("rgb(48, 43, 51)") ||
@@ -882,6 +898,20 @@ async function main() {
     });
     await darkPage.locator("table.frontmatter").screenshot({
       path: join(screenshotsDir, "frontmatter-dark.png"),
+      animations: "disabled",
+    });
+
+    const darkCalloutHeading = darkPage.locator(".markdown-body h2").filter({ hasText: "6.11 行内重点与提示框" }).first();
+    if (!(await darkCalloutHeading.count())) throw new Error("Dark callout showcase heading not found.");
+    await darkCalloutHeading.evaluate((element) => {
+      window.scrollTo({
+        top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - 18),
+        behavior: "instant",
+      });
+    });
+    await darkPage.screenshot({
+      path: join(screenshotsDir, "callouts-dark.png"),
+      fullPage: false,
       animations: "disabled",
     });
 
