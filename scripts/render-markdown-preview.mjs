@@ -86,6 +86,19 @@ function createShikiTransformers() {
     transformerNotationHighlight(),
     transformerNotationDiff({ matchAlgorithm: "v3" }),
     transformerNotationWordHighlight(),
+    {
+      name: "strip-visible-shiki-notation-comments",
+      enforce: "post",
+      postprocess(html) {
+        // Some grammars (notably CSS block comments) retain the annotation
+        // comment after the notation transformer has already applied its class.
+        // Remove only supported Shiki control markers, preserving normal comments.
+        return html.replace(
+          /(?:\/\*\s*\[!code\s+(?:highlight(?::\d+)?|\+\+|--|word:[^\]]+)\]\s*\*\/|\/\/\s*\[!code\s+(?:highlight(?::\d+)?|\+\+|--|word:[^\]]+)\])/g,
+          "",
+        );
+      },
+    },
   ];
 }
 
