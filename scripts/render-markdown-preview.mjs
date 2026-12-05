@@ -395,6 +395,7 @@ function transformCallouts(tokens, md, environment) {
       const wrapperOpen = createHtmlBlockToken(
         '<details class="mg-callout-details mg-callout-details-' + canonicalType
           + (isUnknown ? " mg-callout-unknown" : "")
+          + (foldState === "expanded" ? " open" : "")
           + '" data-callout-type="' + escapeHtml(originalType)
           + '" data-callout-fold="' + foldState + '"><summary>'
           + '<span class="mg-callout-icon" aria-hidden="true">' + escapeHtml(CALLOUT_DEFINITIONS[canonicalType].icon) + "</span>"
