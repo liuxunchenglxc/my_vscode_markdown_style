@@ -15,6 +15,14 @@ date: 2026-12-06
 
 ---
 
+！问题：GPT你能看到Action构建后的视觉效果吗？如果不能，自己弄个浏览器自己截屏成图片？后面的问题都是VSCode里面实测的，你自己看着办吧。解决完了顺带在!解决里面填写一下。
+
+！解决：GPT？
+
+！问题：这个焦点前面的竖线都是一水的紫色。是颜色无法动态变化吗？如果是静态的，最好弄成灰色黑色什么的，不会产生撞色。
+
+！解决：GPT？
+
 # 01. Typography — 标题与文字排版
 
 ## 1.1 六级标题
@@ -94,6 +102,10 @@ SupercalifragilisticexpialidociousAndExtremelyLongUnbrokenTextForTestingOverflow
 ---
 
 # 03. Lists — 列表系统
+
+！问题：就是这个下面，为啥“一级列表项目 C”前面的标记下面会有一条长长的线？“二级列表项目 B”和“三级列表项目 B”也是。
+
+！解决：我不要这个线，GPT帮我去掉。
 
 ## 3.1 无序列表
 
@@ -235,6 +247,10 @@ SupercalifragilisticexpialidociousAndExtremelyLongUnbrokenTextForTestingOverflow
 ---
 
 # 06. Code Highlighting — 代码高亮
+
+！问题：所有代码框内还有一条绿色的细细的边框线，不知道为啥。
+
+！解决：GPT帮我去掉？
 
 ## 6.1 Python
 
@@ -462,6 +478,10 @@ MorandiGarden
 
 # 07. Mathematical Formulas — 数学公式
 
+!问题: 这里面$...$和$$...$$的公式才正常显示，\(\)和\[\]的语法对VSCode无效。
+
+!修改：<留给GPT>
+
 ## 7.1 行内公式
 
 爱因斯坦质能方程：$E = mc^2$。
@@ -522,6 +542,10 @@ y_{i,c}\log p_{i,c}
 
 # 08. Mermaid — 流程图
 
+！问题：流程图在VSCode里面压根不显示。
+
+！解决：我是需要安装什么插件吗？GPT
+
 ## 8.1 普通流程图
 
 ```mermaid
@@ -564,6 +588,10 @@ flowchart LR
 观察图片是否自动限制最大宽度、保持原始比例，以及圆角是否生效。
 
 ## 9.3 超宽图片
+
+！问题：超宽图片？这个是超窄吧。。。
+
+！解决：GPT？
 
 ![Wide Landscape](https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=2000)
 
