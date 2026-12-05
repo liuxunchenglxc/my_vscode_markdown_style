@@ -526,7 +526,14 @@ async function main() {
       const highlightedWords = document.querySelectorAll(".markdown-body pre.shiki .highlighted-word").length;
       const tokenCount = document.querySelectorAll('.markdown-body pre.shiki span[style*="--shiki-light"]').length;
       const filename = document.querySelector(".markdown-body .code-frame-filename")?.textContent.trim() || "";
-      const markerLeaks = shikiBlocks.some((block) => block.textContent.includes("[!code"));
+      const leakedBlocks = shikiBlocks
+        .filter((block) => block.textContent.includes("[!code"))
+        .map((block) => ({
+          language: block.getAttribute("data-language") || block.querySelector("code")?.className || "",
+          markerLines: block.textContent.split("\\n").filter((line) => line.includes("[!code")),
+          text: block.textContent.slice(0, 900),
+        }));
+      const markerLeaks = leakedBlocks.length > 0;
       const highlightMark = document.querySelectorAll(".markdown-body mark").length;
       const callouts = Array.from(document.querySelectorAll(".markdown-body blockquote.mg-callout"));
       const types = callouts.map((item) =>
@@ -542,6 +549,7 @@ async function main() {
         highlightedWords,
         filename,
         markerLeaks,
+        leakedBlocks,
         highlightMark,
         calloutCount: callouts.length,
         calloutTypes: types,
