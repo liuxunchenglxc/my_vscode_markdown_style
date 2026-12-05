@@ -590,7 +590,7 @@ $$
 
 ！问题：现在 VS Code 渲染的流程图里面的文字偏上，是没有居中好，还是。。。CSS 被干扰了？
 
-！解决：已针对 Mermaid SVG 的 `foreignObject` 内容容器和 `.nodeLabel` 增加显式 Flex 居中布局：外层容器使用 `align-items: center`、`justify-content: center`，节点标签自身也使用水平/垂直居中，段落文本统一 `text-align: center`。之前只调整字体与行高，仍依赖 Mermaid 默认的 table-cell/vertical-align 布局；VS Code 主题样式或其预览容器可能改变该布局，导致文字在节点框里偏上。现在通过明确的布局规则覆盖该默认行为，并在浏览器回归测试中测量文字范围相对于 foreignObject 的垂直中心偏差，浅色/暗色都要求不超过 4px。
+！解决：已针对 Mermaid SVG 的 `foreignObject` 内容容器和 `.nodeLabel` 增加显式 Flex 居中布局：外层容器使用 `align-items: center`、`justify-content: center`，节点标签自身也使用水平/垂直居中，段落文本统一 `text-align: center`；段落保持自然高度，避免对子元素再次设置 `height: 100%` 引起 SVG foreignObject 尺寸膨胀。之前只调整字体与行高，仍依赖 Mermaid 默认的 table-cell/vertical-align 布局；VS Code 主题样式或其预览容器可能改变该布局，导致文字在节点框里偏上。现在通过明确的布局规则覆盖该默认行为，并在浏览器回归测试中测量文字范围相对于 foreignObject 的垂直中心偏差，浅色/暗色都要求不超过 4px。
 
 ## 8.1 普通流程图
 

@@ -638,6 +638,10 @@ async function main() {
           return Math.abs((textRect.top + textRect.height / 2) - (outerRect.top + outerRect.height / 2));
         })
         .filter((value) => Number.isFinite(value));
+      const foreignObjectHeights = Array.from(document.querySelectorAll(".markdown-body .mermaid svg foreignObject"))
+        .map((element) => element.getBoundingClientRect().height);
+      const svgHeights = Array.from(document.querySelectorAll(".markdown-body .mermaid svg"))
+        .map((element) => element.getBoundingClientRect().height);
       return {
         configuredFontSize: rootStyle.getPropertyValue("--vscode-font-size").trim(),
         labelFontSize: labelStyle?.fontSize || "",
@@ -654,6 +658,8 @@ async function main() {
         labelJustifyContent: labelStyle?.justifyContent || "",
         paragraphTextAlign: paragraphStyle?.textAlign || "",
         maxVerticalCenterOffset: centerOffsets.length ? Math.max(...centerOffsets) : null,
+        maxForeignObjectHeight: foreignObjectHeights.length ? Math.max(...foreignObjectHeights) : null,
+        maxSvgHeight: svgHeights.length ? Math.max(...svgHeights) : null,
         labelCount: document.querySelectorAll(".markdown-body .mermaid svg foreignObject .nodeLabel, .markdown-body .mermaid svg foreignObject .label").length,
       };
     });
@@ -675,6 +681,10 @@ async function main() {
       mermaidTypography.paragraphTextAlign !== "center" ||
       mermaidTypography.maxVerticalCenterOffset === null ||
       mermaidTypography.maxVerticalCenterOffset > 4 ||
+      mermaidTypography.maxForeignObjectHeight === null ||
+      mermaidTypography.maxForeignObjectHeight > 120 ||
+      mermaidTypography.maxSvgHeight === null ||
+      mermaidTypography.maxSvgHeight > 2500 ||
       mermaidTypography.labelCount < 1
     ) {
       throw new Error("Mermaid typography / descender clipping checks failed: " + JSON.stringify(mermaidTypography));
@@ -957,6 +967,8 @@ async function main() {
             .filter((value) => Number.isFinite(value));
           return offsets.length ? Math.max(...offsets) : null;
         })(),
+        mermaidMaxForeignObjectHeight: Math.max(...Array.from(document.querySelectorAll(".mermaid svg foreignObject"), (element) => element.getBoundingClientRect().height)),
+        mermaidMaxSvgHeight: Math.max(...Array.from(document.querySelectorAll(".mermaid svg"), (element) => element.getBoundingClientRect().height)),
         calloutHighlightBackground: getComputedStyle(document.querySelector(".mg-callout-highlight")).backgroundColor,
         mermaidNodeFills: Array.from(new Set(Array.from(document.querySelectorAll(".mermaid svg .node rect, .mermaid svg .node polygon, .mermaid svg .node circle, .mermaid svg .node ellipse")).map((shape) => getComputedStyle(shape).fill))),
         mermaidRectFills: Array.from(new Set(Array.from(document.querySelectorAll(".mermaid svg .node rect")).map((shape) => getComputedStyle(shape).fill))),
@@ -1000,6 +1012,8 @@ async function main() {
       darkStyle.mermaidParagraphTextAlign !== "center" ||
       darkStyle.mermaidVerticalCenterOffset === null ||
       darkStyle.mermaidVerticalCenterOffset > 4 ||
+      darkStyle.mermaidMaxForeignObjectHeight > 120 ||
+      darkStyle.mermaidMaxSvgHeight > 2500 ||
       darkStyle.calloutHighlightBackground !== "rgb(48, 43, 34)" ||
       !darkStyle.mermaidRectFills.includes("rgb(43, 43, 43)") ||
       !darkStyle.mermaidPolygonFills.includes("rgb(51, 47, 42)") ||
