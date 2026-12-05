@@ -67,7 +67,8 @@ function highlightFence(tokens, index) {
   const language = (token.info || "").trim().split(/\s+/)[0].toLowerCase();
 
   if (language === "mermaid") {
-    return '<pre class="mermaid">' + escapeHtml(token.content) + "</pre>\n";
+    const source = escapeHtml(token.content.replace(/\n+$/, "").trimStart());
+    return '<pre style="all: unset;"><div class="mermaid">' + source + "</div></pre>\n";
   }
 
   const safeLanguage = language.replace(/[^a-z0-9_-]/g, "");
@@ -82,23 +83,78 @@ function highlightFence(tokens, index) {
   return "<pre><code" + languageClass + ">" + highlighted + "</code></pre>\n";
 }
 
-function markTableOfContents(tokens) {
-  let insideTocSection = false;
+function getHeadingText(inlineToken) {
+  return (inlineToken.children || [])
+    .map((child) => {
+      if (child.type === "softbreak" || child.type === "hardbreak") return " ";
+      if (child.type === "image") return child.content || "";
+      return child.content || "";
+    })
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function renderTocNodes(nodes) {
+  return nodes.map((node) => {
+    const children = node.children.length
+      ? "<ul>" + renderTocNodes(node.children) + "</ul>"
+      : "";
+    return '<li class="mg-toc-level-' + node.level + '"><a href="#' +
+      escapeHtml(node.id) + '">' + escapeHtml(node.text) + "</a>" + children + "</li>";
+  }).join("");
+}
+
+function renderTableOfContents(tokens) {
+  const headings = [];
 
   for (let index = 0; index < tokens.length; index += 1) {
     const token = tokens[index];
+    if (token.type !== "heading_open") continue;
 
-    if (token.type === "heading_open") {
-      const headingText = tokens[index + 1]?.content || "";
-      insideTocSection = /Table of Contents/i.test(headingText);
-      continue;
-    }
+    const inlineToken = tokens[index + 1];
+    const text = getHeadingText(inlineToken);
+    const id = token.attrGet("id");
+    const level = Number((token.tag || "h1").slice(1));
 
-    if (insideTocSection && token.type === "bullet_list_open") {
-      token.attrJoin("class", "md-toc");
-      insideTocSection = false;
-    }
+    if (!id || !text || !Number.isInteger(level) || level < 1 || level > 6) continue;
+    if (/table of contents/i.test(text)) continue;
+    headings.push({ id, text, level, children: [] });
   }
+
+  const roots = [];
+  const stack = [];
+  for (const heading of headings) {
+    while (stack.length && stack[stack.length - 1].level >= heading.level) stack.pop();
+    const parent = stack[stack.length - 1];
+    if (parent) parent.children.push(heading);
+    else roots.push(heading);
+    stack.push(heading);
+  }
+
+  const tocHtml = '<nav class="md-toc" aria-label="Table of contents">' +
+    '<ul class="md-toc-content">' + renderTocNodes(roots) + "</ul></nav>";
+
+  let replacements = 0;
+  for (let index = 1; index < tokens.length - 1; index += 1) {
+    const token = tokens[index];
+    if (token.type !== "inline" || token.content.trim() !== "[TOC]") continue;
+    if (tokens[index - 1]?.type !== "paragraph_open" || tokens[index + 1]?.type !== "paragraph_close") continue;
+
+    const htmlBlock = tokens[index - 1];
+    htmlBlock.type = "html_block";
+    htmlBlock.tag = "";
+    htmlBlock.nesting = 0;
+    htmlBlock.content = tocHtml;
+    htmlBlock.children = null;
+    htmlBlock.info = "";
+    htmlBlock.markup = "";
+    tokens.splice(index, 2);
+    replacements += 1;
+    index -= 1;
+  }
+
+  return { replacements, headingCount: headings.length };
 }
 
 async function main() {
@@ -129,8 +185,9 @@ async function main() {
 
   const environment = {};
   const tokens = md.parse(markdown, environment);
-  markTableOfContents(tokens);
+  const tocReport = renderTableOfContents(tokens);
   const articleHtml = md.renderer.render(tokens, md.options, environment);
+  console.log("Generated custom TOC: " + JSON.stringify(tocReport));
 
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(assetsDir, { recursive: true });
@@ -166,38 +223,46 @@ async function main() {
     "    (async () => {",
     "      try {",
     '        if (!window.mermaid) throw new Error("Mermaid bundle did not load.");',
-    "        const darkMode = document.body.classList.contains('vscode-dark');",
-    "        window.mermaid.initialize({",
-    "          startOnLoad: false,",
-    '          securityLevel: "loose",',
-    '          theme: darkMode ? "base" : "neutral",',
-    "          ...(darkMode ? {",
-    "            themeVariables: {",
-    "              darkMode: true,",
-    '              background: "#232923",',
-    '              primaryColor: "#354238",',
-    '              primaryTextColor: "#E1E5DD",',
-    '              primaryBorderColor: "#AFC7B1",',
-    '              lineColor: "#B7C7B9",',
-    '              secondaryColor: "#3C3A31",',
-    '              secondaryTextColor: "#E2DDCE",',
-    '              secondaryBorderColor: "#C7B28E",',
-    '              tertiaryColor: "#3E3848",',
-    '              tertiaryTextColor: "#E2DAEB",',
-    '              tertiaryBorderColor: "#BFAED0",',
-    '              mainBkg: "#354238",',
-    '              secondBkg: "#3C3A31",',
-    '              tertiaryBkg: "#3E3848",',
-    '              clusterBkg: "#2B332D",',
-    '              clusterBorder: "#566B5B",',
-    '              edgeLabelBackground: "#303831",',
-    '              titleColor: "#D9B6A1",',
-    '              fontFamily: "Arial, Noto Sans CJK SC, sans-serif",',
-    '              fontSize: "14px",',
-    "            },",
-    "          } : {}),",
-    "        });",
-    '        await window.mermaid.run({ querySelector: ".mermaid" });',
+    "        const darkMode = document.body.classList.contains('vscode-dark') || (document.body.classList.contains('vscode-high-contrast') && !document.body.classList.contains('vscode-high-contrast-light'));",
+    "        const readCssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();",
+    "        const pickColor = (...names) => names.map(readCssVar).find(Boolean);",
+    "        const themeVariables = { darkMode };",
+    "        const setThemeColor = (key, ...names) => { const value = pickColor(...names); if (value) themeVariables[key] = value; };",
+    "        setThemeColor('background', '--vscode-editor-background');",
+    "        setThemeColor('textColor', '--vscode-charts-foreground', '--vscode-editor-foreground', '--vscode-foreground');",
+    "        setThemeColor('lineColor', '--vscode-chart-line', '--vscode-charts-lines', '--vscode-editor-foreground', '--vscode-foreground');",
+    "        setThemeColor('primaryColor', '--vscode-editorWidget-background');",
+    "        setThemeColor('primaryTextColor', '--vscode-charts-foreground', '--vscode-editor-foreground', '--vscode-foreground');",
+    "        setThemeColor('primaryBorderColor', '--vscode-chart-line', '--vscode-editorWidget-border', '--vscode-focusBorder');",
+    "        setThemeColor('mainBkg', '--vscode-editorWidget-background');",
+    "        setThemeColor('nodeBorder', '--vscode-chart-line', '--vscode-editorWidget-border', '--vscode-focusBorder');",
+    "        setThemeColor('secondaryColor', '--vscode-input-background', '--vscode-editorWidget-background');",
+    "        setThemeColor('secondaryTextColor', '--vscode-input-foreground', '--vscode-foreground');",
+    "        setThemeColor('secondaryBorderColor', '--vscode-input-border', '--vscode-editorWidget-border');",
+    "        setThemeColor('tertiaryColor', '--vscode-textBlockQuote-background', '--vscode-input-background');",
+    "        setThemeColor('tertiaryTextColor', '--vscode-foreground');",
+    "        setThemeColor('tertiaryBorderColor', '--vscode-textBlockQuote-border', '--vscode-editorWidget-border');",
+    "        setThemeColor('clusterBkg', '--vscode-editor-background');",
+    "        setThemeColor('clusterBorder', '--vscode-chart-guide', '--vscode-editorWidget-border');",
+    "        setThemeColor('noteBkgColor', '--vscode-textBlockQuote-background', '--vscode-editorWidget-background');",
+    "        setThemeColor('noteTextColor', '--vscode-foreground');",
+    "        setThemeColor('noteBorderColor', '--vscode-textBlockQuote-border', '--vscode-editorWidget-border');",
+    "        setThemeColor('errorBkgColor', '--vscode-inputValidation-errorBackground', '--vscode-editorError-background');",
+    "        setThemeColor('errorTextColor', '--vscode-editorError-foreground', '--vscode-foreground');",
+    "        setThemeColor('titleColor', '--vscode-charts-foreground', '--vscode-editor-foreground', '--vscode-foreground');",
+    "        setThemeColor('edgeLabelBackground', '--vscode-editor-background');",
+    "        const chartPalette = ['--vscode-charts-blue', '--vscode-charts-green', '--vscode-charts-orange', '--vscode-charts-red', '--vscode-charts-purple', '--vscode-charts-yellow'];",
+    "        chartPalette.forEach((name, index) => { const value = pickColor(name); if (value) { themeVariables['pie' + (index + 1)] = value; themeVariables['cScale' + index] = value; } });",
+    "        const fontFamily = readCssVar('--vscode-font-family'); const fontSize = readCssVar('--vscode-font-size');",
+    "        if (fontFamily) themeVariables.fontFamily = fontFamily; if (fontSize) themeVariables.fontSize = fontSize;",
+    "        for (const mermaidContainer of document.querySelectorAll('.markdown-body .mermaid')) {",
+    "          const parent = mermaidContainer.parentElement; if (!parent || parent.classList.contains('mermaid-content')) continue;",
+    "          const wrapper = document.createElement('div'); wrapper.className = 'mermaid-wrapper';",
+    "          const content = document.createElement('div'); content.className = 'mermaid-content';",
+    "          parent.insertBefore(wrapper, mermaidContainer); content.appendChild(mermaidContainer); wrapper.appendChild(content);",
+    "        }",
+    "        window.mermaid.initialize({ startOnLoad: false, securityLevel: 'loose', theme: 'base', themeVariables, flowchart: { layout: 'dagre' } });",
+    '        await window.mermaid.run({ querySelector: ".markdown-body .mermaid" });',
     "        await document.fonts.ready;",
     '        document.documentElement.dataset.previewReady = "true";',
     "      } catch (error) {",
@@ -278,6 +343,45 @@ async function main() {
 
     console.log("Math / Mermaid / list checks passed: " + JSON.stringify(renderStats));
 
+    const tocReport = await page.evaluate(() => {
+      const nav = document.querySelector(".markdown-body nav.md-toc");
+      const links = Array.from(nav?.querySelectorAll("a[href^='#']") || []);
+      const missingTargets = links.filter((link) => !document.getElementById(decodeURIComponent(link.getAttribute("href").slice(1)))).length;
+      return {
+        count: document.querySelectorAll(".markdown-body nav.md-toc").length,
+        links: links.length,
+        nestedLists: nav?.querySelectorAll(".md-toc-content ul ul").length || 0,
+        missingTargets,
+      };
+    });
+    if (tocReport.count !== 1 || tocReport.links < 20 || tocReport.nestedLists < 3 || tocReport.missingTargets !== 0) {
+      throw new Error("Custom [TOC] rendering failed: " + JSON.stringify(tocReport));
+    }
+    console.log("Custom [TOC] rendering check passed: " + JSON.stringify(tocReport));
+
+    const lightMermaidPalette = await page.evaluate(() => {
+      const rootStyle = getComputedStyle(document.documentElement);
+      const svg = document.querySelector(".mermaid svg");
+      const shapes = Array.from(svg?.querySelectorAll(".node rect, .node polygon, .node path, .node circle, .node ellipse") || []);
+      return {
+        canvas: rootStyle.getPropertyValue("--vscode-editor-background").trim(),
+        primary: rootStyle.getPropertyValue("--vscode-editorWidget-background").trim(),
+        secondary: rootStyle.getPropertyValue("--vscode-input-background").trim(),
+        tertiary: rootStyle.getPropertyValue("--vscode-textBlockQuote-background").trim(),
+        nodeFills: Array.from(new Set(shapes.map((shape) => getComputedStyle(shape).fill))),
+      };
+    });
+    if (
+      lightMermaidPalette.canvas.toLowerCase() !== "#fbfdfb" ||
+      lightMermaidPalette.primary.toLowerCase() !== "#eaf0eb" ||
+      lightMermaidPalette.secondary.toLowerCase() !== "#f5ebd0" ||
+      lightMermaidPalette.tertiary.toLowerCase() !== "#eeeaf2" ||
+      !lightMermaidPalette.nodeFills.some((fill) => fill === "rgb(234, 240, 235)" || fill === "rgb(245, 235, 208)")
+    ) {
+      throw new Error("Light Mermaid Morandi palette was not applied: " + JSON.stringify(lightMermaidPalette));
+    }
+    console.log("Light Mermaid palette check passed: " + JSON.stringify(lightMermaidPalette));
+
     const frontmatterStyle = await page.evaluate(() => {
       const table = document.querySelector(".markdown-body table.frontmatter");
       const key = table?.querySelector("th");
@@ -286,12 +390,17 @@ async function main() {
         throw new Error("Native frontmatter table was not rendered.");
       }
 
+      const body = document.querySelector(".markdown-body");
+      const bodyStyle = getComputedStyle(body);
+      const contentWidth = body.clientWidth - parseFloat(bodyStyle.paddingLeft) - parseFloat(bodyStyle.paddingRight);
       return {
         tagName: table.tagName,
         background: getComputedStyle(table).backgroundColor,
         border: getComputedStyle(table).borderTopColor,
         keyColor: getComputedStyle(key).color,
         valueColor: getComputedStyle(value).color,
+        tableWidth: table.getBoundingClientRect().width,
+        contentWidth,
         rowCount: table.querySelectorAll("tbody > tr").length,
       };
     });
@@ -302,6 +411,7 @@ async function main() {
       frontmatterStyle.border !== "rgb(216, 222, 216)" ||
       frontmatterStyle.keyColor !== "rgb(102, 115, 106)" ||
       frontmatterStyle.valueColor !== "rgb(80, 90, 82)" ||
+      Math.abs(frontmatterStyle.tableWidth - frontmatterStyle.contentWidth) > 1 ||
       frontmatterStyle.rowCount !== 3
     ) {
       throw new Error("Unexpected light frontmatter style: " + JSON.stringify(frontmatterStyle));
@@ -391,6 +501,7 @@ async function main() {
       ["07. Mathematical Formulas", "math.png"],
       ["08. Mermaid", "mermaid.png"],
       ["09. Images", "images.png"],
+      ["11. Table of Contents", "toc.png"],
     ];
 
     for (const [headingText, filename] of screenshotSections) {
@@ -507,6 +618,11 @@ async function main() {
       return {
         bodyBackground: getComputedStyle(body).backgroundColor,
         bodyText: getComputedStyle(body).color,
+        mermaidCanvas: getComputedStyle(document.documentElement).getPropertyValue("--vscode-editor-background").trim(),
+        mermaidPrimary: getComputedStyle(document.documentElement).getPropertyValue("--vscode-editorWidget-background").trim(),
+        mermaidSecondary: getComputedStyle(document.documentElement).getPropertyValue("--vscode-input-background").trim(),
+        mermaidTertiary: getComputedStyle(document.documentElement).getPropertyValue("--vscode-textBlockQuote-background").trim(),
+        mermaidNodeFills: Array.from(new Set(Array.from(document.querySelector(".mermaid svg")?.querySelectorAll(".node rect, .node polygon, .node path, .node circle, .node ellipse") || []).map((shape) => getComputedStyle(shape).fill))),
         frontmatterBackground: frontmatter ? getComputedStyle(frontmatter).backgroundColor : null,
         frontmatterKey: frontmatterKey ? getComputedStyle(frontmatterKey).color : null,
         frontmatterValue: frontmatterValue ? getComputedStyle(frontmatterValue).color : null,
@@ -521,12 +637,17 @@ async function main() {
     });
 
     if (
-      darkStyle.bodyBackground !== "rgb(35, 41, 35)" ||
-      darkStyle.bodyText !== "rgb(220, 225, 217)" ||
-      darkStyle.frontmatterBackground !== "rgb(43, 51, 45)" ||
-      darkStyle.frontmatterKey !== "rgb(170, 183, 172)" ||
-      darkStyle.frontmatterValue !== "rgb(210, 217, 208)" ||
-      darkStyle.codeBackground !== "rgb(45, 56, 49)" ||
+      darkStyle.bodyBackground !== "rgb(20, 20, 20)" ||
+      darkStyle.bodyText !== "rgb(228, 223, 216)" ||
+      darkStyle.frontmatterBackground !== "rgb(29, 29, 29)" ||
+      darkStyle.frontmatterKey !== "rgb(189, 178, 167)" ||
+      darkStyle.frontmatterValue !== "rgb(226, 221, 214)" ||
+      darkStyle.codeBackground !== "rgb(34, 34, 34)" ||
+      darkStyle.mermaidCanvas.toLowerCase() !== "#141414" ||
+      darkStyle.mermaidPrimary.toLowerCase() !== "#2b2b2b" ||
+      darkStyle.mermaidSecondary.toLowerCase() !== "#332f2a" ||
+      darkStyle.mermaidTertiary.toLowerCase() !== "#302b33" ||
+      !darkStyle.mermaidNodeFills.some((fill) => fill === "rgb(43, 43, 43)" || fill === "rgb(51, 47, 42)") ||
       darkStyle.katex < 8 ||
       darkStyle.mermaidSvgs < 2 ||
       (darkStyle.listGuideContent !== "none" && darkStyle.listGuideContent !== "normal")
@@ -568,6 +689,7 @@ async function main() {
       ["06. Code Highlighting", "code-blocks-dark.png"],
       ["07. Mathematical Formulas", "math-dark.png"],
       ["08. Mermaid", "mermaid-dark.png"],
+      ["11. Table of Contents", "toc-dark.png"],
     ];
 
     for (const [headingText, filename] of darkScreenshotSections) {

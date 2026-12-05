@@ -16,28 +16,28 @@
   color-scheme: dark;
 
   /* Dark paper and ink */
-  --mg-bg: #232923;
-  --mg-text: #DCE1D9;
-  --mg-muted: #A7B0A6;
+  --mg-bg: #141414;
+  --mg-text: #E4DFD8;
+  --mg-muted: #A7A19A;
 
   /* Original six heading hues, lifted for dark-surface contrast */
-  --mg-h1: #D9B6A1;
-  --mg-h2: #AFC7B1;
-  --mg-h3: #C0B5D2;
-  --mg-h4: #B0C2CC;
-  --mg-h5: #CFBDAE;
-  --mg-h6: #B8BDB3;
+  --mg-h1: #D5AE98;
+  --mg-h2: #A9C0AA;
+  --mg-h3: #BEB0CF;
+  --mg-h4: #A9BBC5;
+  --mg-h5: #C5B09F;
+  --mg-h6: #B5B4AA;
 
   --mg-link: #E9A3B1;
   --mg-link-hover: #F1B9C4;
 
-  --mg-code-bg: #2D3831;
-  --mg-code-text: #DCE2D9;
-  --mg-blockquote-bg: #2B332D;
+  --mg-code-bg: #222222;
+  --mg-code-text: #E4DFD8;
+  --mg-blockquote-bg: #201F1F;
   --mg-blockquote-border: #B08D78;
-  --mg-table-border: #566B5B;
-  --mg-table-head: #323D35;
-  --mg-rule: #48554B;
+  --mg-table-border: #514A45;
+  --mg-table-head: #242424;
+  --mg-rule: #3D3936;
 
   --mg-font-sans: "Alibaba PuHuiTi 3.0", "阿里巴巴普惠体 3.0", "Noto Sans CJK SC", sans-serif;
   --mg-font-mono: "JetBrainsMono Nerd Font", "JetBrains Mono NL", "JetBrains Mono", monospace;
@@ -45,6 +45,31 @@
   --mg-content-width: 860px;
   --mg-font-size: 16px;
   --mg-line-height: 1.8;
+
+  /* Shared VS Code Mermaid theme contract; neutral near-black canvas. */
+  --vscode-editor-background: #141414 !important;
+  --vscode-editor-foreground: #E4DFD8 !important;
+  --vscode-foreground: #E4DFD8 !important;
+  --vscode-charts-foreground: #E4DFD8 !important;
+  --vscode-chart-line: #81776F !important;
+  --vscode-charts-lines: #81776F !important;
+  --vscode-editorWidget-background: #2B2B2B !important;
+  --vscode-editorWidget-border: #71675F !important;
+  --vscode-focusBorder: #C09A83 !important;
+  --vscode-input-background: #332F2A !important;
+  --vscode-input-foreground: #E8DED2 !important;
+  --vscode-input-border: #897968 !important;
+  --vscode-textBlockQuote-background: #302B33 !important;
+  --vscode-textBlockQuote-border: #8F809D !important;
+  --vscode-chart-guide: #514A45 !important;
+  --vscode-charts-blue: #A9BBC5 !important;
+  --vscode-charts-green: #A9C0AA !important;
+  --vscode-charts-orange: #C5A488 !important;
+  --vscode-charts-red: #C58F91 !important;
+  --vscode-charts-purple: #BEB0CF !important;
+  --vscode-charts-yellow: #C8B58C !important;
+  --vscode-font-family: "Alibaba PuHuiTi 3.0", "阿里巴巴普惠体 3.0", "Noto Sans CJK SC", sans-serif !important;
+  --vscode-font-size: 16px !important;
 }
 
 body.vscode-body {
@@ -121,7 +146,7 @@ body.vscode-body .markdown-body {
   padding-bottom: 0.55rem;
   color: var(--mg-h1);
   font-size: 2.2rem;
-  border-bottom: 2px solid #3E4B41;
+  border-bottom: 2px solid #393431;
 }
 
 .markdown-body h2 {
@@ -391,7 +416,7 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
   margin: 1.45rem 0;
   padding: 0.8rem 1.2rem;
   color: #D2D7CE;
-  background: linear-gradient(135deg, #2A342D 0%, #303831 100%);
+  background: linear-gradient(135deg, #201F1F 0%, #252323 100%);
   border: 0;
   border-left: 4px solid var(--mg-blockquote-border);
   border-radius: 0 10px 10px 0;
@@ -408,12 +433,12 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
 
 .markdown-body blockquote blockquote {
   margin: 0.8rem 0;
-  background: rgba(67, 83, 70, 0.38);
+  background: rgba(75, 65, 58, 0.38);
   border-left-color: var(--mg-h3);
 }
 
 .markdown-body blockquote blockquote blockquote {
-  background: rgba(79, 91, 82, 0.3);
+  background: rgba(78, 66, 75, 0.3);
   border-left-color: var(--mg-h4);
 }
 
@@ -446,26 +471,27 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
 }
 
 .markdown-body tbody tr:nth-child(even) {
-  background: rgba(238, 244, 239, 0.035);
+  background: rgba(255, 255, 255, 0.035);
 }
 
 .markdown-body tbody tr:hover {
-  background: rgba(175, 199, 177, 0.1);
+  background: rgba(220, 210, 200, 0.08);
 }
 
 /* VS Code 1.121+: frontmatter is a native key/value table. */
 .markdown-body table.frontmatter {
   display: table;
-  width: auto;
+  box-sizing: border-box;
+  width: 100%;
   max-width: 100%;
   margin: 0 0 1.5rem;
-  table-layout: auto;
-  border: 1px solid #465348;
+  table-layout: fixed;
+  border: 1px solid #4A4540;
   border-collapse: separate;
   border-spacing: 0;
   border-radius: 9px;
-  background: #2B332D;
-  color: #D2D9D0;
+  background: #1D1D1D;
+  color: #E2DDD6;
   font-size: 0.86rem;
   line-height: 1.55;
   overflow: hidden;
@@ -481,20 +507,20 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
 .markdown-body table.frontmatter td {
   padding: 0.38rem 0.8rem;
   border: 0 !important;
-  border-bottom: 1px solid #3D493F !important;
+  border-bottom: 1px solid #34302D !important;
   background: transparent !important;
   text-align: left;
   vertical-align: top;
 }
 
 .markdown-body table.frontmatter th {
-  color: #AAB7AC !important;
+  color: #BDB2A7 !important;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .markdown-body table.frontmatter td {
-  color: #D2D9D0 !important;
+  color: #E2DDD6 !important;
 }
 
 .markdown-body table.frontmatter tr:last-child > th,
@@ -515,8 +541,8 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
 .markdown-body .yaml-frontmatter {
   margin: 0 0 1.5rem;
   padding: 0.9rem 1rem;
-  color: #C4CBC1;
-  background: #2B332D;
+  color: #D5D0C8;
+  background: #1D1D1D;
   border: 0;
   border-radius: 9px;
   box-shadow: none;
@@ -526,7 +552,7 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
   margin: 0 0 1.5rem;
   padding: 0.8rem 1rem;
   color: #D4C7B6;
-  background: #36332B;
+  background: #292624;
   border: 0;
   border-left: 3px solid #B69B7D;
   border-radius: 0 8px 8px 0;
@@ -571,7 +597,7 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
   margin-top: 2.5rem;
   padding-top: 1rem;
   color: #AEB6AC;
-  border-top: 1px solid #465348;
+  border-top: 1px solid #4A4540;
   font-size: 0.9rem;
 }
 
@@ -580,42 +606,128 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
   color: var(--mg-link);
 }
 
-.markdown-body .md-toc,
-.markdown-body .table-of-contents,
-.markdown-body .toc {
-  margin: 1.25rem 0;
-  padding: 1rem 1.25rem;
-  background: #2B332D;
-  border: 1px solid #66525D;
-  border-radius: 14px;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+/* Browser-generated MorandiGarden TOC. */
+.markdown-body .md-toc {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 1.25rem 0 1.8rem;
+  padding: 1rem 1.25rem 1.15rem;
+  background: #1D1D1D;
+  border: 2px solid #71545D;
+  border-radius: 16px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
 }
 
-.markdown-body .md-toc::before,
-.markdown-body .table-of-contents::before,
-.markdown-body .toc::before {
+.markdown-body .md-toc::before {
   display: block;
-  margin-bottom: 0.55rem;
+  width: 100%;
+  margin-bottom: 0.65rem;
   color: var(--mg-h1);
   content: "目录  CONTENT";
-  font-size: 1.2rem;
+  font-size: 1.45rem;
   font-weight: 700;
+  line-height: 1.5;
   text-align: center;
 }
 
-.markdown-body .md-toc ul,
-.markdown-body .table-of-contents ul,
-.markdown-body .toc ul {
-  margin: 0;
-  padding-left: 1.2rem;
+.markdown-body .md-toc-content,
+.markdown-body .md-toc-content ul {
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
 }
 
-.markdown-body .md-toc li,
-.markdown-body .table-of-contents li,
-.markdown-body .toc li {
-  margin: 0.25rem 0;
-  line-height: 1.7;
+.markdown-body .md-toc-content li {
+  margin: 0.25rem 0 !important;
+  padding: 0 !important;
+  line-height: 1.8 !important;
+  list-style: none !important;
 }
+
+.markdown-body .md-toc-content a {
+  display: inline-block;
+  max-width: 100%;
+  color: var(--mg-h2);
+  border: 0 !important;
+  text-decoration: none !important;
+  text-underline-offset: 3px;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.markdown-body .md-toc-content > li > a {
+  padding-left: 0 !important;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.markdown-body .md-toc-content > li > ul > li > a {
+  padding-left: 1rem !important;
+  color: #C5B09F;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.markdown-body .md-toc-content > li > ul > li > ul > li > a {
+  padding-left: 2rem !important;
+  color: #BEB0CF;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.markdown-body .md-toc-content li ul li ul li ul li a {
+  padding-left: 3rem !important;
+  color: #A9BBC5;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.markdown-body .md-toc-content a:hover {
+  color: var(--mg-link-hover);
+  text-decoration: underline !important;
+  transform: translateX(2px);
+}
+
+.markdown-body .md-toc-content a:focus-visible {
+  outline: 2px solid rgba(233, 163, 177, 0.6);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* Match VS Code Mermaid Markdown Features' actual wrapper DOM. */
+.markdown-body pre[style*="all: unset"] {
+  display: block !important;
+  width: 100% !important;
+  margin: 1.2rem 0 1.5rem !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  color: inherit !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.markdown-body .mermaid-wrapper {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 1rem;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+.markdown-body .mermaid-content {
+  transform-origin: 0 0;
+}
+
+.markdown-body .mermaid svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
 
 /* Compact layout on narrow preview panes. */
 @media screen and (max-width: 720px) {
