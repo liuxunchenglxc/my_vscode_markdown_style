@@ -238,7 +238,7 @@ SupercalifragilisticexpialidociousAndExtremelyLongUnbrokenTextForTestingOverflow
 
 ！问题：类似 [!highlight] 什么的，是个啥标记来着？我记得 JS 有这个库。不知道 VS Code 有没有。不管 VS Code 有没有，你能不能给浏览器渲染弄上？
 
-！解决：这里你想到的 JS 代码高亮库应该是 **highlight.js**。它不是 `[!highlight]` 这种 Markdown 标记，而是对代码块进行语法着色的 JavaScript 库。VS Code 原生 Markdown Preview 已支持带语言标识的围栏代码块（例如 ```python），不需要额外加载 highlight.js。仓库的浏览器渲染器已经引入 highlight.js 11.12.0；这次补上 ```auto 自动语言识别模式，并为明确标注语言的代码块添加标准 `hljs` 类。行内重点使用 `==重点文本==`，由现有的 `markdown-it-mark` 插件转换为 `<mark>`。
+！解决：这里你想到的 JS 代码高亮库应该是 **highlight.js**。它不是 `[!highlight]` 这种 Markdown 标记，而是对代码块进行语法着色的 JavaScript 库。VS Code 原生 Markdown Preview 已支持带语言标识的围栏代码块（例如 ```python），不需要额外加载 highlight.js。仓库的浏览器渲染器已经引入 highlight.js 11.12.0；这次补上 ```auto 自动语言识别模式，并为明确标注语言的代码块添加标准 `hljs` 类。行内重点使用 `==重点文本==`，由现有的 `markdown-it-mark` 插件转换为 `<mark>`；这是浏览器渲染器支持的扩展语法，VS Code 原生预览如需稳定显示建议直接使用 `<mark>`。
 
 另外，`> [!NOTE]` 这一类是 **Callout / Alert（提示框）**，不是代码高亮。VS Code 原生预览以 CommonMark 为目标，不会自动把 GitHub 风格的 Alert 标记转换成彩色提示框；浏览器渲染器现在支持 NOTE、TIP、IMPORTANT、WARNING、CAUTION，以及仓库自定义的 HIGHLIGHT 类型。
 
