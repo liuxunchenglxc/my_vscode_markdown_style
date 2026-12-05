@@ -236,9 +236,11 @@ SupercalifragilisticexpialidociousAndExtremelyLongUnbrokenTextForTestingOverflow
 
 # 06. Code Highlighting — 代码高亮
 
-！问题：类似 [!highlight] 什么的，是个啥标记来着？我记得js有这个库。不知道VSCode有没有。不管VSCode有没有，你能不能给浏览器渲染弄上？
+！问题：类似 [!highlight] 什么的，是个啥标记来着？我记得 JS 有这个库。不知道 VS Code 有没有。不管 VS Code 有没有，你能不能给浏览器渲染弄上？
 
-！解决：GPT？
+！解决：这里你想到的 JS 代码高亮库应该是 **highlight.js**。它不是 `[!highlight]` 这种 Markdown 标记，而是对代码块进行语法着色的 JavaScript 库。VS Code 原生 Markdown Preview 已支持带语言标识的围栏代码块（例如 ```python），不需要额外加载 highlight.js。仓库的浏览器渲染器已经引入 highlight.js 11.12.0；这次补上 ```auto 自动语言识别模式，并为明确标注语言的代码块添加标准 `hljs` 类。行内重点使用 `==重点文本==`，由现有的 `markdown-it-mark` 插件转换为 `<mark>`。
+
+另外，`> [!NOTE]` 这一类是 **Callout / Alert（提示框）**，不是代码高亮。VS Code 原生预览以 CommonMark 为目标，不会自动把 GitHub 风格的 Alert 标记转换成彩色提示框；浏览器渲染器现在支持 NOTE、TIP、IMPORTANT、WARNING、CAUTION，以及仓库自定义的 HIGHLIGHT 类型。
 
 ## 6.1 Python
 
@@ -464,6 +466,35 @@ MorandiGarden
 
 ---
 
+## 6.10 自动识别代码语言
+
+当代码来源没有可靠的语言标签时，可以显式使用 `auto`，让浏览器端 highlight.js 根据代码内容猜测语言。自动识别是可选模式；普通的无语言围栏仍按纯文本显示，避免把日志或普通文本误判为源码。
+
+```auto
+const answer = 42;
+
+function greet(name) {
+  return `Hello, ${name}!`;
+}
+
+console.log(greet("MorandiGarden"));
+```
+
+## 6.11 行内重点与提示框
+
+行内重点：`==这段文字使用双等号高亮==`，也可以直接写 `<mark>HTML mark 标签</mark>`。
+
+> [!HIGHLIGHT] 重点提示
+>
+> 这是浏览器渲染器提供的莫兰迪重点提示框。它与代码语法高亮是两种不同的功能。
+
+> [!NOTE]
+> 这是标准 NOTE 提示框，用于补充上下文。
+
+> [!TIP] 小技巧
+>
+> 这是带自定义标题的 TIP 提示框。
+
 # 07. Mathematical Formulas — 数学公式
 
 ## 7.1 行内公式
@@ -526,16 +557,16 @@ $$
 
 # 08. Mermaid — 流程图
 
-！问题：现在有一个更加离谱的问题。VSCode渲染的流程图字体和大小与浏览器渲染的不一样。VSCode这个字体偏大，而且第二行字母的下半截显示不出来（被截断了）。当然，颜色是OK的。
+！问题：现在 VS Code 渲染的流程图字体和大小与浏览器渲染的不一样。VS Code 字体偏大，而且第二行字母的下半截显示不出来（被截断了）。当然，颜色是 OK 的。
 
-！解决：GPT？
+！解决：已将 Mermaid 的主题字体统一设为 14px，并在浅色/暗色 CSS 中显式重置 SVG `foreignObject` 内部标签的 `font-size`、`line-height`、`margin` 和 `overflow`。原有正文段落的 1.8 倍行高和段落外边距会继承到 Mermaid 节点内部，可能超过 Mermaid 根据字体尺寸计算的文本框高度；现在节点内部统一使用 1.2 行高、0 外边距，并允许 foreignObject 内容溢出显示。Actions 会分别检查浅色与暗色渲染下的字号、行高、段落边距和 foreignObject overflow。
 
 ## 8.1 普通流程图
 
 ```mermaid
 flowchart TD
-    A["Start"] --> B["Load Configuration"]
-    B --> C{"Configuration Valid?"}
+    A["Start"] --> B["Load Configuration<br/>Read Environment Variables: g, j, p, q, y"]
+    B --> C{"Configuration Valid?<br/>Check descenders: typography, glyphs"}
     C -->|Yes| D["Build Project"]
     C -->|No| E["Report Error"]
     D --> F["Generate Output"]
@@ -688,7 +719,9 @@ https://github.com/liuxunchenglxc/my_vscode_markdown_style/blob/main/morandi-vsc
 | Links | PASS |
 | Inline Code | PASS |
 | Code Blocks | PASS |
-| Syntax Highlighting | PASS |
+| Syntax Highlighting | PASS（highlight.js 显式语言 / auto） |
+| 行内高亮与 [!HIGHLIGHT] / GFM Callout | PASS（浏览器测试） |
+| Mermaid 字体尺寸 / 行高 / 字形下伸部 | PASS（浅色 / 暗色浏览器计算样式） |
 | Nested Lists | PASS |
 | Task Lists | PASS |
 | Blockquotes | PASS |

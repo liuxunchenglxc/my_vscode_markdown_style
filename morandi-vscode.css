@@ -66,7 +66,7 @@
   --vscode-charts-purple: #877B99 !important;
   --vscode-charts-yellow: #A38C60 !important;
   --vscode-font-family: "Alibaba PuHuiTi 3.0", "阿里巴巴普惠体 3.0", "Noto Sans CJK SC", sans-serif !important;
-  --vscode-font-size: 16px !important;
+  --vscode-font-size: 14px !important;
 }
 
 /* VS Code's Markdown preview uses body.vscode-body and .markdown-body. */
@@ -811,4 +811,25 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
     color: var(--mg-link) !important;
     text-decoration: none;
   }
+}
+
+
+/* Mermaid SVG labels live inside foreignObject. Reset inherited Markdown paragraph
+   margins/line-height here: otherwise wrapped node labels can extend beyond Mermaid's
+   measured box and clip descenders on the second line. Keep the 14px font in sync with
+   --vscode-font-size consumed by VS Code's built-in Mermaid extension. */
+.markdown-body .mermaid svg foreignObject {
+  overflow: visible !important;
+}
+
+.markdown-body .mermaid svg foreignObject .nodeLabel,
+.markdown-body .mermaid svg foreignObject .label,
+.markdown-body .mermaid svg foreignObject .nodeLabel p,
+.markdown-body .mermaid svg foreignObject .label p {
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: var(--mg-font-sans) !important;
+  font-size: 14px !important;
+  line-height: 1.2 !important;
 }
