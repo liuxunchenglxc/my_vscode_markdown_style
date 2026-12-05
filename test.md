@@ -478,7 +478,7 @@ MorandiGarden
 
 # 07. Mathematical Formulas — 数学公式
 
-！问题：VSCode 原生 Markdown Preview 使用 `$...$` 表示行内公式、`$$...$$` 表示独立公式；`$$` 和 `$$$$` 不属于它使用的公式分隔符。
+！问题：VSCode 原生 Markdown Preview 使用 `$...$` 表示行内公式、`$$...$$` 表示独立公式；LaTeX 括号形式不是 VSCode 原生预览的默认分隔符。
 
 ！解决：已将本文档公式统一为 `$...$` 与 `$$...$$`，并同步修改 Actions 渲染器为 `dollars` 分隔符。VSCode 中同时确认 `markdown.math.enabled` 为 `true`。
 
