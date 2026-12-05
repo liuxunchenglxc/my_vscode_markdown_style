@@ -19,6 +19,7 @@ const markdownPath = join(rootDir, "test.md");
 const stylesheetPath = join(rootDir, "morandi-vscode.css");
 const outputDir = join(rootDir, "preview-output");
 const assetsDir = join(outputDir, "assets");
+const screenshotsDir = join(outputDir, "screenshots");
 
 function escapeHtml(value) {
   return value
@@ -102,7 +103,7 @@ async function main() {
     .use(mark)
     .use(texmath, {
       engine: katex,
-      delimiters: "brackets",
+      delimiters: "dollars",
       katexOptions: {
         throwOnError: false,
         strict: "ignore",
@@ -118,6 +119,7 @@ async function main() {
 
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(assetsDir, { recursive: true });
+  await mkdir(screenshotsDir, { recursive: true });
 
   const katexDist = dirname(require.resolve("katex"));
   const mermaidDist = dirname(require.resolve("mermaid"));
@@ -204,31 +206,60 @@ async function main() {
       throw new Error("Browser renderer reported an error: " + renderError);
     }
 
+    const renderStats = await page.evaluate(() => ({
+      katex: document.querySelectorAll(".katex").length,
+      katexDisplay: document.querySelectorAll(".katex-display").length,
+      mermaidBlocks: document.querySelectorAll(".mermaid").length,
+      mermaidSvgs: document.querySelectorAll(".mermaid svg").length,
+      listGuideContent: getComputedStyle(
+        document.querySelector(".markdown-body ul > li"),
+        "::before",
+      ).content,
+    }));
+
+    if (renderStats.katex < 8 || renderStats.katexDisplay < 5) {
+      throw new Error("Math rendering is incomplete: " + JSON.stringify(renderStats));
+    }
+    if (renderStats.mermaidBlocks !== 2 || renderStats.mermaidSvgs < 2) {
+      throw new Error("Mermaid rendering is incomplete: " + JSON.stringify(renderStats));
+    }
+    if (renderStats.listGuideContent !== "none" && renderStats.listGuideContent !== "normal") {
+      throw new Error("List guide pseudo-elements are still present: " + renderStats.listGuideContent);
+    }
+
+    console.log("Math / Mermaid / list checks passed: " + JSON.stringify(renderStats));
+
     // Test the same code-element shape used by VS Code: language-* class, no .hljs root class.
     const codeBlockStyle = await page.evaluate(() => {
-      const code = document.querySelector(".markdown-body pre:not(.mermaid) > code");
-      if (!code) {
+      const pre = document.querySelector(".markdown-body pre:not(.mermaid)");
+      const code = pre?.querySelector("code");
+      if (!pre || !code) {
         throw new Error("No fenced code block was found in the rendered preview.");
       }
 
-      const style = getComputedStyle(code);
+      const preStyle = getComputedStyle(pre);
+      const codeStyle = getComputedStyle(code);
       return {
-        padding: style.padding,
-        borderTopWidth: style.borderTopWidth,
-        backgroundColor: style.backgroundColor,
-        className: code.className,
+        preBorderTopWidth: preStyle.borderTopWidth,
+        preBoxShadow: preStyle.boxShadow,
+        codePadding: codeStyle.padding,
+        codeBorderTopWidth: codeStyle.borderTopWidth,
+        codeBackgroundColor: codeStyle.backgroundColor,
+        codeClassName: code.className,
       };
     });
 
     if (
-      codeBlockStyle.padding !== "0px" ||
-      codeBlockStyle.borderTopWidth !== "0px" ||
-      codeBlockStyle.backgroundColor !== "rgba(0, 0, 0, 0)"
+      codeBlockStyle.preBorderTopWidth !== "0px" ||
+      codeBlockStyle.preBoxShadow !== "none" ||
+      codeBlockStyle.codePadding !== "0px" ||
+      codeBlockStyle.codeBorderTopWidth !== "0px" ||
+      codeBlockStyle.codeBackgroundColor !== "rgba(0, 0, 0, 0)"
     ) {
-      throw new Error("Unexpected inner style on fenced code element: " + JSON.stringify(codeBlockStyle));
+      throw new Error("Unexpected fenced-code frame or inner style: " + JSON.stringify(codeBlockStyle));
     }
 
-    console.log("Code-block CSS check passed: " + JSON.stringify(codeBlockStyle));
+    console.log("Code-block frame check passed: " + JSON.stringify(codeBlockStyle));
 
     await page.evaluate(async () => {
       await document.fonts.ready;
@@ -240,6 +271,114 @@ async function main() {
         ),
         new Promise((resolve) => setTimeout(resolve, 10_000)),
       ]);
+    });
+
+    const imageReport = await page.evaluate(() =>
+      Array.from(document.images, (image) => ({
+        alt: image.alt,
+        complete: image.complete,
+        naturalWidth: image.naturalWidth,
+        naturalHeight: image.naturalHeight,
+        aspectRatio: image.naturalHeight ? image.naturalWidth / image.naturalHeight : 0,
+      })),
+    );
+    console.log("Image report: " + JSON.stringify(imageReport));
+
+    const wideImage = imageReport.find((image) => image.alt === "Wide Landscape");
+    if (wideImage?.naturalWidth && wideImage.aspectRatio < 2.4) {
+      throw new Error("The panoramic test image is not wide enough: " + JSON.stringify(wideImage));
+    }
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({
+      path: join(screenshotsDir, "overview.png"),
+      fullPage: false,
+      animations: "disabled",
+    });
+    await page.screenshot({
+      path: join(screenshotsDir, "full-page.png"),
+      fullPage: true,
+      animations: "disabled",
+    });
+
+    const screenshotSections = [
+      ["03. Lists", "lists.png"],
+      ["06. Code Highlighting", "code-blocks.png"],
+      ["07. Mathematical Formulas", "math.png"],
+      ["08. Mermaid", "mermaid.png"],
+      ["09. Images", "images.png"],
+    ];
+
+    for (const [headingText, filename] of screenshotSections) {
+      const heading = page.locator(".markdown-body h1").filter({ hasText: headingText }).first();
+      if (!(await heading.count())) {
+        throw new Error("Screenshot heading not found: " + headingText);
+      }
+
+      await heading.evaluate((element) => {
+        window.scrollTo({
+          top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - 18),
+          behavior: "instant",
+        });
+      });
+      await page.screenshot({
+        path: join(screenshotsDir, filename),
+        fullPage: false,
+        animations: "disabled",
+      });
+    }
+
+    // Simulate VS Code's current-line marker wrapper to verify its theme-aware grayscale CSS.
+    await page.addStyleTag({
+      content: [
+        "body.showEditorSelection .selection-marker-probe { position: relative; }",
+        "body.showEditorSelection .selection-marker-probe::before { content: ''; display: block; position: absolute; top: 0; left: -12px; height: 100%; }",
+        ".selection-marker-probe { margin: 0.6rem 0; padding: 0.4rem 0.7rem; background: #F0F5F3; }",
+      ].join("\n"),
+    });
+
+    const markerReport = await page.evaluate(() => {
+      const preview = document.querySelector(".markdown-body");
+      const sample = document.createElement("p");
+      sample.className = "code-active-line selection-marker-probe";
+      sample.textContent = "模拟 VSCode 当前行标记（浅色 / 深色主题）";
+      preview.append(sample);
+
+      document.body.classList.add("vscode-light", "showEditorSelection");
+      const light = getComputedStyle(sample, "::before").borderLeftColor;
+
+      document.body.classList.remove("vscode-light");
+      document.body.classList.add("vscode-dark");
+      const dark = getComputedStyle(sample, "::before").borderLeftColor;
+
+      return { light, dark };
+    });
+
+    if (markerReport.light !== "rgba(82, 82, 82, 0.42)" || markerReport.dark !== "rgba(205, 205, 205, 0.48)") {
+      throw new Error("Editor-selection marker colors are not grayscale: " + JSON.stringify(markerReport));
+    }
+
+    console.log("Editor-selection marker check passed: " + JSON.stringify(markerReport));
+    await page.locator(".selection-marker-probe").first().scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: join(screenshotsDir, "selection-marker-dark.png"),
+      fullPage: false,
+      animations: "disabled",
+    });
+
+    await page.evaluate(() => {
+      document.body.classList.remove("vscode-dark");
+      document.body.classList.add("vscode-light");
+    });
+    await page.screenshot({
+      path: join(screenshotsDir, "selection-marker-light.png"),
+      fullPage: false,
+      animations: "disabled",
+    });
+
+    await page.evaluate(() => {
+      document.querySelectorAll(".selection-marker-probe").forEach((element) => element.remove());
+      document.body.classList.remove("vscode-light", "vscode-dark", "showEditorSelection");
     });
 
     await page.pdf({

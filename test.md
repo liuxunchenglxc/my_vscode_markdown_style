@@ -17,11 +17,11 @@ date: 2026-12-06
 
 ！问题：GPT你能看到Action构建后的视觉效果吗？如果不能，自己弄个浏览器自己截屏成图片？后面的问题都是VSCode里面实测的，你自己看着办吧。解决完了顺带在!解决里面填写一下。
 
-！解决：GPT？
+！解决：已在「Markdown 样式预览」Actions 中加入 Chromium 整页及关键区域截图，保存在 Artifact 的 `screenshots/` 目录。每次构建都会重新生成浏览器实际渲染截图，便于检查 HTML/CSS 的表现。
 
 ！问题：这个焦点前面的竖线都是一水的紫色。是颜色无法动态变化吗？如果是静态的，最好弄成灰色黑色什么的，不会产生撞色。
 
-！解决：GPT？
+！解决：已为 VSCode 当前行标记设置中性色。浅色主题使用灰色，深色主题使用浅灰色，高对比度主题使用中灰色；当前行和悬停行均不再使用紫色。此标记由 `markdown.preview.markEditorSelection` 控制，设为 `false` 可完全关闭。
 
 # 01. Typography — 标题与文字排版
 
@@ -105,7 +105,7 @@ SupercalifragilisticexpialidociousAndExtremelyLongUnbrokenTextForTestingOverflow
 
 ！问题：就是这个下面，为啥“一级列表项目 C”前面的标记下面会有一条长长的线？“二级列表项目 B”和“三级列表项目 B”也是。
 
-！解决：我不要这个线，GPT帮我去掉。
+！解决：已删除 `li::before` 绘制的竖向引导线。列表保留原生圆点、数字及嵌套层级样式。
 
 ## 3.1 无序列表
 
@@ -250,7 +250,7 @@ SupercalifragilisticexpialidociousAndExtremelyLongUnbrokenTextForTestingOverflow
 
 ！问题：所有代码框内还有一条绿色的细细的边框线，不知道为啥。
 
-！解决：GPT帮我去掉？
+！解决：已移除代码块外层 `pre` 的绿色边框和内阴影；代码内部的 `code` 元素继续保持透明背景、零边框和零内边距。
 
 ## 6.1 Python
 
@@ -478,17 +478,17 @@ MorandiGarden
 
 # 07. Mathematical Formulas — 数学公式
 
-!问题: 这里面$...$和$$...$$的公式才正常显示，\(\)和\[\]的语法对VSCode无效。
+！问题：VSCode 原生 Markdown Preview 使用 `$...$` 表示行内公式、`$$...$$` 表示独立公式；LaTeX 括号形式不是 VSCode 原生预览的默认分隔符。
 
-!修改：<留给GPT>
+！解决：已将本文档公式统一为 `$...$` 与 `$$...$$`，并同步修改 Actions 渲染器为 `dollars` 分隔符。VSCode 中同时确认 `markdown.math.enabled` 为 `true`。
 
 ## 7.1 行内公式
 
 爱因斯坦质能方程：$E = mc^2$。
 
-欧拉公式：\(e^{i\pi} + 1 = 0\)。
+欧拉公式：$e^{i\pi} + 1 = 0$。
 
-二次方程求根公式：\(x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}\)。
+二次方程求根公式：$x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}$。
 
 ## 7.2 独立公式
 
@@ -500,32 +500,32 @@ $$
 
 高斯积分：
 
-\[
+$$
 \int_{-\infty}^{+\infty} e^{-x^2} dx = \sqrt{\pi}
-\]
+$$
 
 矩阵：
 
-\[
+$$
 A =
 \begin{bmatrix}
 1 & 2 & 3 \\
 4 & 5 & 6 \\
 7 & 8 & 9
 \end{bmatrix}
-\]
+$$
 
 Softmax：
 
-\[
+$$
 \operatorname{Softmax}(x_i)
 =
 \frac{e^{x_i}}{\sum_{j=1}^{n} e^{x_j}}
-\]
+$$
 
 ## 7.3 长公式溢出测试
 
-\[
+$$
 \mathcal{L}(\theta)
 =
 \frac{1}{N}
@@ -536,7 +536,7 @@ y_{i,c}\log p_{i,c}
 +
 \lambda \|\theta\|_2^2
 \right]
-\]
+$$
 
 ---
 
@@ -544,7 +544,7 @@ y_{i,c}\log p_{i,c}
 
 ！问题：流程图在VSCode里面压根不显示。
 
-！解决：我是需要安装什么插件吗？GPT
+！解决：VSCode 1.121 及更高版本已内置 Mermaid Markdown Features，原生 Markdown Preview 可以直接渲染 `mermaid` 代码围栏，不需要另装插件。若仍不显示，请升级 VSCode，并在扩展面板的「内置」扩展中确认 Mermaid Markdown Features 已启用。
 
 ## 8.1 普通流程图
 
@@ -591,9 +591,9 @@ flowchart LR
 
 ！问题：超宽图片？这个是超窄吧。。。
 
-！解决：GPT？
+！解决：原图地址只指定了宽度，没有指定横宽比例。现在改为 Unsplash `2400 × 900` 的 8:3 横幅裁剪；页面仍使用 `max-width: 100%` 和 `height: auto`，在预览区内等比例缩放。
 
-![Wide Landscape](https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=2000)
+![Wide Landscape](https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2400&h=900&q=85)
 
 ---
 
@@ -728,8 +728,13 @@ https://github.com/liuxunchenglxc/my_vscode_markdown_style/blob/main/morandi-vsc
 | Tables | PASS |
 | Horizontal Rules | PASS |
 | Images | PASS |
-| Mermaid | PASS |
-| KaTeX | PASS |
+| VSCode 当前行标记（浅/深色） | PASS（CSS 规则） |
+| 列表竖向引导线 | PASS |
+| 代码块绿色边框 | PASS |
+| Mermaid SVG 渲染 | PASS（浏览器测试） |
+| KaTeX（$ / $$ 分隔符） | PASS（浏览器测试） |
+| 超宽图片（8:3） | PASS（加载后检查比例） |
+| 浏览器整页与局部截图 | PASS |
 | Footnotes | PASS |
 | TOC Extension | PASS |
 | Responsive Layout | PASS |
