@@ -69,7 +69,7 @@
   --vscode-charts-purple: #BEB0CF !important;
   --vscode-charts-yellow: #C8B58C !important;
   --vscode-font-family: "Alibaba PuHuiTi 3.0", "阿里巴巴普惠体 3.0", "Noto Sans CJK SC", sans-serif !important;
-  --vscode-font-size: 16px !important;
+  --vscode-font-size: 14px !important;
 }
 
 body.vscode-body {
@@ -810,3 +810,87 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
     text-decoration: none;
   }
 }
+
+
+/* Mermaid SVG labels live inside foreignObject. Reset inherited Markdown paragraph
+   margins/line-height here: otherwise wrapped node labels can extend beyond Mermaid's
+   measured box and clip descenders on the second line. Keep the 14px font in sync with
+   --vscode-font-size consumed by VS Code's built-in Mermaid extension. */
+.markdown-body .mermaid svg foreignObject {
+  overflow: visible !important;
+}
+
+.markdown-body .mermaid svg foreignObject .nodeLabel,
+.markdown-body .mermaid svg foreignObject .label,
+.markdown-body .mermaid svg foreignObject .nodeLabel p,
+.markdown-body .mermaid svg foreignObject .label p {
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: var(--mg-font-sans) !important;
+  font-size: 14px !important;
+  line-height: 1.2 !important;
+}
+
+
+/* Browser-rendered GitHub/Obsidian-style alerts and the custom HIGHLIGHT callout. */
+.markdown-body blockquote.mg-callout {
+  margin: 1.35rem 0;
+  padding: 0.9rem 1.15rem 0.95rem;
+  color: #D8D2CA;
+  background: #252525;
+  border: 0;
+  border-left: 4px solid #8E847B;
+  border-radius: 0 10px 10px 0;
+  font-style: normal;
+}
+
+.markdown-body blockquote.mg-callout::before {
+  display: block;
+  margin: 0 0 0.4rem;
+  color: #C4B7A8;
+  content: attr(data-callout-title);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+}
+
+.markdown-body blockquote.mg-callout > :first-child { margin-top: 0.1rem; }
+.markdown-body blockquote.mg-callout > :last-child { margin-bottom: 0.1rem; }
+
+.markdown-body blockquote.mg-callout-note {
+  background: #24292C;
+  border-left-color: #8296A3;
+}
+.markdown-body blockquote.mg-callout-note::before { color: #A8BEC9; }
+
+.markdown-body blockquote.mg-callout-tip {
+  background: #242B26;
+  border-left-color: #89A18D;
+}
+.markdown-body blockquote.mg-callout-tip::before { color: #B4C9B5; }
+
+.markdown-body blockquote.mg-callout-important {
+  background: #29252F;
+  border-left-color: #A698B9;
+}
+.markdown-body blockquote.mg-callout-important::before { color: #C2B5D4; }
+
+.markdown-body blockquote.mg-callout-warning {
+  background: #2D2922;
+  border-left-color: #B69C72;
+}
+.markdown-body blockquote.mg-callout-warning::before { color: #D0B990; }
+
+.markdown-body blockquote.mg-callout-caution {
+  background: #302525;
+  border-left-color: #BF8985;
+}
+.markdown-body blockquote.mg-callout-caution::before { color: #D5A6A1; }
+
+.markdown-body blockquote.mg-callout-highlight {
+  background: #302B22;
+  border-left-color: #C4A574;
+  box-shadow: inset 0 0 0 1px rgba(196, 165, 116, 0.14);
+}
+.markdown-body blockquote.mg-callout-highlight::before { color: #D7BE92; }

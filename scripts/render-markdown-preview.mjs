@@ -71,15 +71,32 @@ function highlightFence(tokens, index) {
     return '<pre style="all: unset;"><div class="mermaid">' + source + "</div></pre>\n";
   }
 
+  if (language === "auto") {
+    const detected = hljs.highlightAuto(token.content, [
+      "bash", "css", "javascript", "json", "python", "sql", "typescript", "xml", "yaml",
+    ]);
+    if (detected.language) {
+      const detectedLanguage = detected.language.replace(/[^a-z0-9_-]/gi, "");
+      return '<pre><code class="hljs language-' + detectedLanguage +
+        '" data-highlight="auto" data-detected-language="' + detectedLanguage + '">' +
+        detected.value + "</code></pre>\n";
+    }
+
+    return '<pre><code data-highlight="auto">' + escapeHtml(token.content) + "</code></pre>\n";
+  }
+
   const safeLanguage = language.replace(/[^a-z0-9_-]/g, "");
-  const highlighted = language && hljs.getLanguage(language)
+  const isSupported = Boolean(language && hljs.getLanguage(language));
+  const highlighted = isSupported
     ? hljs.highlight(token.content, {
         language,
         ignoreIllegals: true,
       }).value
     : escapeHtml(token.content);
 
-  const languageClass = safeLanguage ? ' class="language-' + safeLanguage + '"' : "";
+  const languageClass = isSupported
+    ? ' class="hljs language-' + safeLanguage + '"'
+    : (safeLanguage ? ' class="language-' + safeLanguage + '"' : "");
   return "<pre><code" + languageClass + ">" + highlighted + "</code></pre>\n";
 }
 
@@ -159,6 +176,90 @@ function renderTableOfContents(tokens) {
   return { replacements, headingCount: headings.length };
 }
 
+const CALLOUT_TITLES = {
+  NOTE: "说明",
+  TIP: "提示",
+  IMPORTANT: "重要",
+  WARNING: "警告",
+  CAUTION: "注意",
+  HIGHLIGHT: "重点",
+};
+
+function transformCallouts(tokens, md, environment) {
+  let converted = 0;
+  let removedParagraphs = 0;
+
+  // Walk backwards so removing a marker-only paragraph never invalidates
+  // the indices of an earlier blockquote.
+  for (let index = tokens.length - 1; index >= 0; index -= 1) {
+    const blockquote = tokens[index];
+    if (blockquote.type !== "blockquote_open") continue;
+
+    let depth = 1;
+    let paragraphOpen = -1;
+    let inlineIndex = -1;
+    let paragraphClose = -1;
+
+    for (let cursor = index + 1; cursor < tokens.length; cursor += 1) {
+      const token = tokens[cursor];
+
+      if (token.type === "blockquote_open") {
+        depth += 1;
+        continue;
+      }
+      if (token.type === "blockquote_close") {
+        depth -= 1;
+        if (depth === 0) break;
+        continue;
+      }
+
+      if (depth !== 1) continue;
+      if (paragraphOpen < 0 && token.type === "paragraph_open") {
+        paragraphOpen = cursor;
+        continue;
+      }
+      if (paragraphOpen >= 0 && inlineIndex < 0 && token.type === "inline") {
+        inlineIndex = cursor;
+        continue;
+      }
+      if (inlineIndex >= 0 && token.type === "paragraph_close") {
+        paragraphClose = cursor;
+        break;
+      }
+    }
+
+    if (inlineIndex < 0 || paragraphOpen < 0 || paragraphClose < 0) continue;
+
+    const inline = tokens[inlineIndex];
+    const raw = inline.content || "";
+    const firstLineEnd = raw.indexOf("\n");
+    const markerLine = firstLineEnd < 0 ? raw : raw.slice(0, firstLineEnd);
+    const match = markerLine.match(/^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION|HIGHLIGHT)\](?:\s+(.*?))?\s*$/i);
+    if (!match) continue;
+
+    const type = match[1].toUpperCase();
+    const title = match[2]?.trim() || CALLOUT_TITLES[type];
+    const body = firstLineEnd < 0 ? "" : raw.slice(firstLineEnd + 1).replace(/^\s+/, "");
+
+    blockquote.attrJoin("class", "mg-callout mg-callout-" + type.toLowerCase());
+    blockquote.attrSet("data-callout-title", title);
+    blockquote.attrSet("role", "note");
+
+    if (body.trim()) {
+      inline.content = body;
+      const parsed = md.parseInline(body, environment).find((token) => token.type === "inline");
+      inline.children = parsed?.children || [];
+    } else {
+      tokens.splice(paragraphOpen, paragraphClose - paragraphOpen + 1);
+      removedParagraphs += 1;
+    }
+
+    converted += 1;
+  }
+
+  return { converted, removedMarkerParagraphs: removedParagraphs };
+}
+
 async function main() {
   const source = await readFile(markdownPath, "utf8");
   const { frontmatter, markdown, title } = extractFrontmatter(source);
@@ -188,8 +289,10 @@ async function main() {
   const environment = {};
   const tokens = md.parse(markdown, environment);
   const tocReport = renderTableOfContents(tokens);
+  const calloutReport = transformCallouts(tokens, md, environment);
   const articleHtml = md.renderer.render(tokens, md.options, environment);
   console.log("Generated custom TOC: " + JSON.stringify(tocReport));
+  console.log("Generated callouts: " + JSON.stringify(calloutReport));
 
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(assetsDir, { recursive: true });
@@ -367,6 +470,42 @@ async function main() {
     }
     console.log("Custom [TOC] rendering check passed: " + JSON.stringify(tocReport));
 
+    const markdownFeatureReport = await page.evaluate(() => {
+      const codeBlocks = Array.from(document.querySelectorAll(".markdown-body pre > code"));
+      const autoBlock = document.querySelector('.markdown-body code[data-highlight="auto"]');
+      const highlightMark = document.querySelectorAll(".markdown-body mark").length;
+      const callouts = Array.from(document.querySelectorAll(".markdown-body blockquote.mg-callout"));
+      const types = callouts.map((item) =>
+        Array.from(item.classList).find((name) => name.startsWith("mg-callout-") && name !== "mg-callout"),
+      );
+      return {
+        codeBlocks: codeBlocks.length,
+        highlightedBlocks: codeBlocks.filter((code) => code.classList.contains("hljs")).length,
+        syntaxTokens: document.querySelectorAll(".markdown-body pre code .hljs-keyword, .markdown-body pre code .hljs-string, .markdown-body pre code .hljs-title").length,
+        autoDetectedLanguage: autoBlock?.getAttribute("data-detected-language") || "",
+        highlightMark,
+        calloutCount: callouts.length,
+        calloutTypes: types,
+        highlightCalloutBackground: getComputedStyle(document.querySelector(".mg-callout-highlight")).backgroundColor,
+      };
+    });
+
+    if (
+      markdownFeatureReport.codeBlocks < 10 ||
+      markdownFeatureReport.highlightedBlocks < 9 ||
+      markdownFeatureReport.syntaxTokens < 20 ||
+      !markdownFeatureReport.autoDetectedLanguage ||
+      markdownFeatureReport.highlightMark < 2 ||
+      markdownFeatureReport.calloutCount !== 3 ||
+      !markdownFeatureReport.calloutTypes.includes("mg-callout-highlight") ||
+      !markdownFeatureReport.calloutTypes.includes("mg-callout-note") ||
+      !markdownFeatureReport.calloutTypes.includes("mg-callout-tip") ||
+      markdownFeatureReport.highlightCalloutBackground === "rgba(0, 0, 0, 0)"
+    ) {
+      throw new Error("Markdown highlighting / callout checks failed: " + JSON.stringify(markdownFeatureReport));
+    }
+    console.log("Markdown highlighting / callout checks passed: " + JSON.stringify(markdownFeatureReport));
+
     const lightMermaidPalette = await page.evaluate(() => {
       const rootStyle = getComputedStyle(document.documentElement);
       const svg = document.querySelector(".mermaid svg");
@@ -394,6 +533,39 @@ async function main() {
       throw new Error("Light Mermaid Morandi palette was not applied: " + JSON.stringify(lightMermaidPalette));
     }
     console.log("Light Mermaid palette check passed: " + JSON.stringify(lightMermaidPalette));
+
+    const mermaidTypography = await page.evaluate(() => {
+      const rootStyle = getComputedStyle(document.documentElement);
+      const label = document.querySelector(".markdown-body .mermaid svg foreignObject .nodeLabel, .markdown-body .mermaid svg foreignObject .label");
+      const foreignObject = label?.closest("foreignObject");
+      const paragraph = label?.querySelector("p") || (label?.tagName === "P" ? label : null);
+      const labelStyle = label ? getComputedStyle(label) : null;
+      const paragraphStyle = paragraph ? getComputedStyle(paragraph) : null;
+      return {
+        configuredFontSize: rootStyle.getPropertyValue("--vscode-font-size").trim(),
+        labelFontSize: labelStyle?.fontSize || "",
+        labelLineHeight: labelStyle?.lineHeight || "",
+        paragraphLineHeight: paragraphStyle?.lineHeight || "",
+        paragraphMarginTop: paragraphStyle?.marginTop || "",
+        paragraphMarginBottom: paragraphStyle?.marginBottom || "",
+        foreignObjectOverflow: foreignObject ? getComputedStyle(foreignObject).overflow : "",
+        labelCount: document.querySelectorAll(".markdown-body .mermaid svg foreignObject .nodeLabel, .markdown-body .mermaid svg foreignObject .label").length,
+      };
+    });
+
+    if (
+      mermaidTypography.configuredFontSize !== "14px" ||
+      mermaidTypography.labelFontSize !== "14px" ||
+      !mermaidTypography.labelLineHeight ||
+      Math.abs(parseFloat(mermaidTypography.labelLineHeight) - 16.8) > 0.3 ||
+      mermaidTypography.paragraphMarginTop !== "0px" ||
+      mermaidTypography.paragraphMarginBottom !== "0px" ||
+      mermaidTypography.foreignObjectOverflow !== "visible" ||
+      mermaidTypography.labelCount < 1
+    ) {
+      throw new Error("Mermaid typography / descender clipping checks failed: " + JSON.stringify(mermaidTypography));
+    }
+    console.log("Mermaid typography check passed: " + JSON.stringify(mermaidTypography));
 
     const frontmatterStyle = await page.evaluate(() => {
       const table = document.querySelector(".markdown-body table.frontmatter");
@@ -536,6 +708,20 @@ async function main() {
       });
     }
 
+    const calloutHeading = page.locator(".markdown-body h2").filter({ hasText: "6.11 行内重点与提示框" }).first();
+    if (!(await calloutHeading.count())) throw new Error("Callout showcase heading not found.");
+    await calloutHeading.evaluate((element) => {
+      window.scrollTo({
+        top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - 18),
+        behavior: "instant",
+      });
+    });
+    await page.screenshot({
+      path: join(screenshotsDir, "callouts.png"),
+      fullPage: false,
+      animations: "disabled",
+    });
+
     // Simulate VS Code's current-line marker wrapper to verify its theme-aware grayscale CSS.
     await page.addStyleTag({
       content: [
@@ -635,6 +821,12 @@ async function main() {
         mermaidPrimary: getComputedStyle(document.documentElement).getPropertyValue("--vscode-editorWidget-background").trim(),
         mermaidSecondary: getComputedStyle(document.documentElement).getPropertyValue("--vscode-input-background").trim(),
         mermaidTertiary: getComputedStyle(document.documentElement).getPropertyValue("--vscode-textBlockQuote-background").trim(),
+        mermaidFontSize: getComputedStyle(document.documentElement).getPropertyValue("--vscode-font-size").trim(),
+        mermaidLabelFontSize: (() => { const el = document.querySelector(".mermaid svg foreignObject .nodeLabel, .mermaid svg foreignObject .label"); return el ? getComputedStyle(el).fontSize : ""; })(),
+        mermaidLabelLineHeight: (() => { const el = document.querySelector(".mermaid svg foreignObject .nodeLabel, .mermaid svg foreignObject .label"); return el ? getComputedStyle(el).lineHeight : ""; })(),
+        mermaidLabelParagraphMargin: (() => { const el = document.querySelector(".mermaid svg foreignObject .nodeLabel p, .mermaid svg foreignObject .label p"); return el ? getComputedStyle(el).marginTop : ""; })(),
+        mermaidForeignObjectOverflow: (() => { const label = document.querySelector(".mermaid svg foreignObject .nodeLabel, .mermaid svg foreignObject .label"); const el = label?.closest("foreignObject"); return el ? getComputedStyle(el).overflow : ""; })(),
+        calloutHighlightBackground: getComputedStyle(document.querySelector(".mg-callout-highlight")).backgroundColor,
         mermaidNodeFills: Array.from(new Set(Array.from(document.querySelectorAll(".mermaid svg .node rect, .mermaid svg .node polygon, .mermaid svg .node circle, .mermaid svg .node ellipse")).map((shape) => getComputedStyle(shape).fill))),
         mermaidRectFills: Array.from(new Set(Array.from(document.querySelectorAll(".mermaid svg .node rect")).map((shape) => getComputedStyle(shape).fill))),
         mermaidPolygonFills: Array.from(new Set(Array.from(document.querySelectorAll(".mermaid svg .node polygon")).map((shape) => getComputedStyle(shape).fill))),
@@ -663,6 +855,12 @@ async function main() {
       darkStyle.mermaidPrimary.toLowerCase() !== "#2b2b2b" ||
       darkStyle.mermaidSecondary.toLowerCase() !== "#332f2a" ||
       darkStyle.mermaidTertiary.toLowerCase() !== "#302b33" ||
+      darkStyle.mermaidFontSize !== "14px" ||
+      darkStyle.mermaidLabelFontSize !== "14px" ||
+      Math.abs(parseFloat(darkStyle.mermaidLabelLineHeight) - 16.8) > 0.3 ||
+      darkStyle.mermaidLabelParagraphMargin !== "0px" ||
+      darkStyle.mermaidForeignObjectOverflow !== "visible" ||
+      darkStyle.calloutHighlightBackground !== "rgb(48, 43, 34)" ||
       !darkStyle.mermaidRectFills.includes("rgb(43, 43, 43)") ||
       !darkStyle.mermaidPolygonFills.includes("rgb(51, 47, 42)") ||
       !darkStyle.mermaidEllipseFills.includes("rgb(48, 43, 51)") ||
@@ -700,6 +898,20 @@ async function main() {
     });
     await darkPage.locator("table.frontmatter").screenshot({
       path: join(screenshotsDir, "frontmatter-dark.png"),
+      animations: "disabled",
+    });
+
+    const darkCalloutHeading = darkPage.locator(".markdown-body h2").filter({ hasText: "6.11 行内重点与提示框" }).first();
+    if (!(await darkCalloutHeading.count())) throw new Error("Dark callout showcase heading not found.");
+    await darkCalloutHeading.evaluate((element) => {
+      window.scrollTo({
+        top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - 18),
+        behavior: "instant",
+      });
+    });
+    await darkPage.screenshot({
+      path: join(screenshotsDir, "callouts-dark.png"),
+      fullPage: false,
       animations: "disabled",
     });
 
