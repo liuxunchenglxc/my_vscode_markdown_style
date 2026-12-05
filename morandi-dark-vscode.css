@@ -728,6 +728,32 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
   margin: 0 auto;
 }
 
+/* Semantic Mermaid node colors for the neutral near-black palette. */
+.markdown-body .mermaid svg .node rect {
+  fill: #2B2B2B !important;
+  stroke: #71675F !important;
+  stroke-width: 1.5px !important;
+}
+
+.markdown-body .mermaid svg .node polygon {
+  fill: #332F2A !important;
+  stroke: #897968 !important;
+  stroke-width: 1.5px !important;
+}
+
+.markdown-body .mermaid svg .node circle,
+.markdown-body .mermaid svg .node ellipse {
+  fill: #302B33 !important;
+  stroke: #8F809D !important;
+  stroke-width: 1.5px !important;
+}
+
+.markdown-body .mermaid svg .node .label,
+.markdown-body .mermaid svg .nodeLabel {
+  color: #E4DFD8 !important;
+}
+
+
 
 /* Compact layout on narrow preview panes. */
 @media screen and (max-width: 720px) {

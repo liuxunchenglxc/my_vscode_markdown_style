@@ -647,6 +647,33 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
   margin: 0 auto;
 }
 
+/* Semantic Mermaid node colors, independent of Mermaid's theme-variable defaults.
+   VS Code and the browser preview both produce the same SVG shape structure. */
+.markdown-body .mermaid svg .node rect {
+  fill: #EAF0EB !important;
+  stroke: #8EA394 !important;
+  stroke-width: 1.5px !important;
+}
+
+.markdown-body .mermaid svg .node polygon {
+  fill: #F5EBD0 !important;
+  stroke: #CBB995 !important;
+  stroke-width: 1.5px !important;
+}
+
+.markdown-body .mermaid svg .node circle,
+.markdown-body .mermaid svg .node ellipse {
+  fill: #EEEAF2 !important;
+  stroke: #A89BB6 !important;
+  stroke-width: 1.5px !important;
+}
+
+.markdown-body .mermaid svg .node .label,
+.markdown-body .mermaid svg .nodeLabel {
+  color: #403C3C !important;
+}
+
+
 
 /* VS Code 1.121+: neutral Morandi styling for its native frontmatter table. */
 .markdown-body table.frontmatter {

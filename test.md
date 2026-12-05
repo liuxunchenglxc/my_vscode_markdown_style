@@ -536,7 +536,7 @@ $$
 
 ！问题：这个浅色主题修一下，现在VSCode渲染的黑黢黢的。借助莫兰迪颜色，弄一个浅色的流程图，菱形一个颜色，矩形一个颜色，还有啥块来着？反正你自己看着弄。顺带把成果同步到暗色主题。但是啊，我发现VSCode渲染的颜色和你在浏览器中渲染的颜色不一样。这个暗色主题颜色和浅色主题一样也是黑黢黢的。是不是VSCode的DOM不一样？当然，浏览器渲染你给我弄好，将来我还打算用浏览器渲染弄其他的事情呢。你重新查一下VSCode的渲染DOM，应该是你写的css没有应用到VSCode上。
 
-！解决：已重新核对 VS Code 内置 `Mermaid Markdown Features` 的源码。它将 Mermaid 代码围栏渲染为 `pre[style="all: unset"] > div.mermaid`，再由扩展包装成 `.mermaid-wrapper > .mermaid-content > .mermaid`；决定 SVG 配色的不是 `.mermaid` 背景 CSS，而是扩展从 `:root` 读取的 `--vscode-editor-background`、`--vscode-editorWidget-background`、`--vscode-input-background`、`--vscode-textBlockQuote-background` 和图表颜色等变量。现在浅色 CSS 与暗色 CSS 都显式提供这些变量：浅色使用豆绿、暖沙色、灰紫色区分节点层级；暗色使用近黑画布、炭灰矩形、暖灰棕菱形和灰紫节点。浏览器渲染脚本也逐项读取同一组 CSS 变量，按 VS Code 的 `theme: base` 与 `themeVariables` 映射生成 SVG，不再为浏览器单独写一套颜色。VS Code 中请保持 `markdown-mermaid.lightModeTheme` 和 `markdown-mermaid.darkModeTheme` 均为 `vscode`（默认值），内置扩展才会采用这组变量。
+！解决：已重新核对 VS Code 内置 `Mermaid Markdown Features` 的源码。它将 Mermaid 代码围栏渲染为 `pre[style="all: unset"] > div.mermaid`，再由扩展包装成 `.mermaid-wrapper > .mermaid-content > .mermaid`；决定 SVG 配色的不是 `.mermaid` 背景 CSS，而是扩展从 `:root` 读取的 `--vscode-editor-background`、`--vscode-editorWidget-background`、`--vscode-input-background`、`--vscode-textBlockQuote-background` 和图表颜色等变量。现在浅色 CSS 与暗色 CSS 都显式提供这些变量：浅色矩形使用豆绿、菱形使用暖沙色、圆形/椭圆使用灰紫色；暗色矩形使用炭灰、菱形使用暖灰棕、圆形/椭圆使用灰紫色。浏览器渲染脚本也逐项读取同一组 CSS 变量，按 VS Code 的 `theme: base` 与 `themeVariables` 映射生成 SVG，不再为浏览器单独写一套颜色。VS Code 中请保持 `markdown-mermaid.lightModeTheme` 和 `markdown-mermaid.darkModeTheme` 均为 `vscode`（默认值），内置扩展才会采用这组变量。
 
 ## 8.1 普通流程图
 
@@ -555,16 +555,10 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    A["Markdown Source"] --> B["VSCode Renderer"]
-    B --> C["HTML DOM"]
-    C --> D["Custom CSS"]
-    D --> E["Rendered Preview"]
-
-    style A fill:#EEF4EF,stroke:#7A5F52
-    style B fill:#EAF0EB,stroke:#506956
-    style C fill:#F0F5F3,stroke:#6F7F88
-    style D fill:#F5EBD0,stroke:#DE7487
-    style E fill:#EEF4EF,stroke:#7A6F89
+    A(["Markdown Source"]) --> B["VSCode Renderer"]
+    B --> C{"HTML DOM"}
+    C --> D[["Custom CSS"]]
+    D --> E(("Rendered Preview"))
 ```
 
 ---
@@ -715,6 +709,7 @@ https://github.com/liuxunchenglxc/my_vscode_markdown_style/blob/main/morandi-vsc
 | 暗色主题近黑中性背景 | PASS（浏览器计算样式） |
 | 自定义 [TOC]（H1–H6、嵌套锚点） | PASS（浏览器测试） |
 | Mermaid（VS Code DOM / CSS 变量映射） | PASS（浅色 / 暗色浏览器测试） |
+| Mermaid 矩形/菱形/椭圆语义配色 | PASS（SVG 几何元素测试） |
 | 列表竖向引导线 | PASS |
 | 代码块绿色边框 | PASS |
 | Mermaid SVG 渲染（浅/深色） | PASS（浏览器测试） |

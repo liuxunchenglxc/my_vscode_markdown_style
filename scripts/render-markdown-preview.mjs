@@ -377,6 +377,9 @@ async function main() {
         secondary: rootStyle.getPropertyValue("--vscode-input-background").trim(),
         tertiary: rootStyle.getPropertyValue("--vscode-textBlockQuote-background").trim(),
         nodeFills: Array.from(new Set(shapes.map((shape) => getComputedStyle(shape).fill))),
+        rectFills: Array.from(new Set(Array.from(document.querySelectorAll(".mermaid svg .node rect")).map((shape) => getComputedStyle(shape).fill))),
+        polygonFills: Array.from(new Set(Array.from(document.querySelectorAll(".mermaid svg .node polygon")).map((shape) => getComputedStyle(shape).fill))),
+        ellipseFills: Array.from(new Set(Array.from(document.querySelectorAll(".mermaid svg .node circle, .mermaid svg .node ellipse")).map((shape) => getComputedStyle(shape).fill))),
       };
     });
     if (
@@ -384,7 +387,9 @@ async function main() {
       lightMermaidPalette.primary.toLowerCase() !== "#eaf0eb" ||
       lightMermaidPalette.secondary.toLowerCase() !== "#f5ebd0" ||
       lightMermaidPalette.tertiary.toLowerCase() !== "#eeeaf2" ||
-      !lightMermaidPalette.nodeFills.some((fill) => fill === "rgb(234, 240, 235)" || fill === "rgb(245, 235, 208)")
+      !lightMermaidPalette.rectFills.includes("rgb(234, 240, 235)") ||
+      !lightMermaidPalette.polygonFills.includes("rgb(245, 235, 208)") ||
+      !lightMermaidPalette.ellipseFills.includes("rgb(238, 234, 242)")
     ) {
       throw new Error("Light Mermaid Morandi palette was not applied: " + JSON.stringify(lightMermaidPalette));
     }
@@ -630,7 +635,10 @@ async function main() {
         mermaidPrimary: getComputedStyle(document.documentElement).getPropertyValue("--vscode-editorWidget-background").trim(),
         mermaidSecondary: getComputedStyle(document.documentElement).getPropertyValue("--vscode-input-background").trim(),
         mermaidTertiary: getComputedStyle(document.documentElement).getPropertyValue("--vscode-textBlockQuote-background").trim(),
-        mermaidNodeFills: Array.from(new Set(Array.from(document.querySelector(".mermaid svg")?.querySelectorAll(".node rect, .node polygon, .node path, .node circle, .node ellipse") || []).map((shape) => getComputedStyle(shape).fill))),
+        mermaidNodeFills: Array.from(new Set(Array.from(document.querySelectorAll(".mermaid svg .node rect, .mermaid svg .node polygon, .mermaid svg .node circle, .mermaid svg .node ellipse")).map((shape) => getComputedStyle(shape).fill))),
+        mermaidRectFills: Array.from(new Set(Array.from(document.querySelectorAll(".mermaid svg .node rect")).map((shape) => getComputedStyle(shape).fill))),
+        mermaidPolygonFills: Array.from(new Set(Array.from(document.querySelectorAll(".mermaid svg .node polygon")).map((shape) => getComputedStyle(shape).fill))),
+        mermaidEllipseFills: Array.from(new Set(Array.from(document.querySelectorAll(".mermaid svg .node circle, .mermaid svg .node ellipse")).map((shape) => getComputedStyle(shape).fill))),
         frontmatterBackground: frontmatter ? getComputedStyle(frontmatter).backgroundColor : null,
         frontmatterKey: frontmatterKey ? getComputedStyle(frontmatterKey).color : null,
         frontmatterValue: frontmatterValue ? getComputedStyle(frontmatterValue).color : null,
@@ -655,7 +663,9 @@ async function main() {
       darkStyle.mermaidPrimary.toLowerCase() !== "#2b2b2b" ||
       darkStyle.mermaidSecondary.toLowerCase() !== "#332f2a" ||
       darkStyle.mermaidTertiary.toLowerCase() !== "#302b33" ||
-      !darkStyle.mermaidNodeFills.some((fill) => fill === "rgb(43, 43, 43)" || fill === "rgb(51, 47, 42)") ||
+      !darkStyle.mermaidRectFills.includes("rgb(43, 43, 43)") ||
+      !darkStyle.mermaidPolygonFills.includes("rgb(51, 47, 42)") ||
+      !darkStyle.mermaidEllipseFills.includes("rgb(48, 43, 51)") ||
       darkStyle.katex < 8 ||
       darkStyle.mermaidSvgs < 2 ||
       (darkStyle.listGuideContent !== "none" && darkStyle.listGuideContent !== "normal")
