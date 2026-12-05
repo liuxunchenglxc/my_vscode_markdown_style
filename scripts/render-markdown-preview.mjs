@@ -1072,11 +1072,12 @@ const shikiHeading = page.locator(".markdown-body h2").filter({ hasText: "6.12 æ
           if (/^H[12]$/.test(sibling.tagName)) break;
           bottom = Math.max(bottom, sibling.getBoundingClientRect().bottom + window.scrollY);
         }
-        return { top, height: Math.ceil(bottom - top + 36) };
+        return { top, height: Math.ceil(bottom - top + 72) };
       });
-      const screenshotHeight = Math.min(2200, Math.max(1000, section.height));
+      const screenshotHeight = Math.min(2400, Math.max(1000, section.height));
       await page.setViewportSize({ width: 1440, height: screenshotHeight });
       await page.evaluate((top) => window.scrollTo({ top: Math.max(0, top - 18), behavior: "instant" }), section.top);
+      await page.waitForTimeout(100);
       await page.screenshot({
         path: join(screenshotsDir, filename),
         fullPage: false,
@@ -1331,11 +1332,12 @@ const darkShikiHeading = darkPage.locator(".markdown-body h2").filter({ hasText:
           if (/^H[12]$/.test(sibling.tagName)) break;
           bottom = Math.max(bottom, sibling.getBoundingClientRect().bottom + window.scrollY);
         }
-        return { top, height: Math.ceil(bottom - top + 36) };
+        return { top, height: Math.ceil(bottom - top + 72) };
       });
-      const screenshotHeight = Math.min(2200, Math.max(1000, section.height));
+      const screenshotHeight = Math.min(2400, Math.max(1000, section.height));
       await darkPage.setViewportSize({ width: 1440, height: screenshotHeight });
       await darkPage.evaluate((top) => window.scrollTo({ top: Math.max(0, top - 18), behavior: "instant" }), section.top);
+      await darkPage.waitForTimeout(100);
       await darkPage.screenshot({
         path: join(screenshotsDir, filename),
         fullPage: false,
