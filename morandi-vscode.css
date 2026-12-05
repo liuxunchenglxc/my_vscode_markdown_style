@@ -172,9 +172,17 @@ body.vscode-body .markdown-body {
   border-radius: 3px;
 }
 
+/* VS Code editor-selection indicator (separate from list guide lines). */
+[class*="vscode-"].showEditorSelection .code-active-line::before {
+  border-left: 3px solid rgba(80, 105, 86, 0.72);
+}
+
+[class*="vscode-"].showEditorSelection .code-line:hover::before {
+  border-left: 3px solid rgba(122, 111, 137, 0.58);
+}
+
 /* Inline code */
-.markdown-body :not(pre) > code,
-.markdown-body code:not(.hljs) {
+.markdown-body :not(pre) > code {
   padding: 0.12em 0.38em;
   color: var(--mg-h3);
   background: var(--mg-code-bg);
