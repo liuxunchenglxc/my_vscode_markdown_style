@@ -1065,17 +1065,24 @@ const shikiHeading = page.locator(".markdown-body h2").filter({ hasText: "6.12 æ
     for (const [headingText, filename] of calloutScreenshotSections) {
       const heading = page.locator(".markdown-body h2").filter({ hasText: headingText }).first();
       if (!(await heading.count())) throw new Error("Callout screenshot heading not found: " + headingText);
-      await heading.evaluate((element) => {
-        window.scrollTo({
-          top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - 18),
-          behavior: "instant",
-        });
+      const section = await heading.evaluate((element) => {
+        const top = element.getBoundingClientRect().top + window.scrollY;
+        let bottom = element.getBoundingClientRect().bottom + window.scrollY;
+        for (let sibling = element.nextElementSibling; sibling; sibling = sibling.nextElementSibling) {
+          if (/^H[12]$/.test(sibling.tagName)) break;
+          bottom = Math.max(bottom, sibling.getBoundingClientRect().bottom + window.scrollY);
+        }
+        return { top, height: Math.ceil(bottom - top + 36) };
       });
+      const screenshotHeight = Math.min(2200, Math.max(1000, section.height));
+      await page.setViewportSize({ width: 1440, height: screenshotHeight });
+      await page.evaluate((top) => window.scrollTo({ top: Math.max(0, top - 18), behavior: "instant" }), section.top);
       await page.screenshot({
         path: join(screenshotsDir, filename),
         fullPage: false,
         animations: "disabled",
       });
+      await page.setViewportSize({ width: 1440, height: 1000 });
     }
 
     // Simulate VS Code's current-line marker wrapper to verify its theme-aware grayscale CSS.
@@ -1317,17 +1324,24 @@ const darkShikiHeading = darkPage.locator(".markdown-body h2").filter({ hasText:
     for (const [headingText, filename] of darkCalloutScreenshotSections) {
       const heading = darkPage.locator(".markdown-body h2").filter({ hasText: headingText }).first();
       if (!(await heading.count())) throw new Error("Dark callout screenshot heading not found: " + headingText);
-      await heading.evaluate((element) => {
-        window.scrollTo({
-          top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - 18),
-          behavior: "instant",
-        });
+      const section = await heading.evaluate((element) => {
+        const top = element.getBoundingClientRect().top + window.scrollY;
+        let bottom = element.getBoundingClientRect().bottom + window.scrollY;
+        for (let sibling = element.nextElementSibling; sibling; sibling = sibling.nextElementSibling) {
+          if (/^H[12]$/.test(sibling.tagName)) break;
+          bottom = Math.max(bottom, sibling.getBoundingClientRect().bottom + window.scrollY);
+        }
+        return { top, height: Math.ceil(bottom - top + 36) };
       });
+      const screenshotHeight = Math.min(2200, Math.max(1000, section.height));
+      await darkPage.setViewportSize({ width: 1440, height: screenshotHeight });
+      await darkPage.evaluate((top) => window.scrollTo({ top: Math.max(0, top - 18), behavior: "instant" }), section.top);
       await darkPage.screenshot({
         path: join(screenshotsDir, filename),
         fullPage: false,
         animations: "disabled",
       });
+      await darkPage.setViewportSize({ width: 1440, height: 1000 });
     }
 
     const darkScreenshotSections = [
