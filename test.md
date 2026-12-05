@@ -482,7 +482,7 @@ console.log(greet("MorandiGarden"));
 
 ## 6.11 行内重点与提示框
 
-行内重点：`==这段文字使用双等号高亮==`，也可以直接写 `<mark>HTML mark 标签</mark>`。
+行内重点：==这段文字使用双等号高亮==，也可以直接写 <mark>HTML mark 标签</mark>。
 
 > [!HIGHLIGHT] 重点提示
 >
