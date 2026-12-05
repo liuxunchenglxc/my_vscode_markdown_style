@@ -536,9 +536,9 @@ async function main() {
 
     const mermaidTypography = await page.evaluate(() => {
       const rootStyle = getComputedStyle(document.documentElement);
-      const foreignObject = document.querySelector(".markdown-body .mermaid svg foreignObject");
-      const label = foreignObject?.querySelector(".nodeLabel, .label");
-      const paragraph = label?.querySelector("p");
+      const label = document.querySelector(".markdown-body .mermaid svg foreignObject .nodeLabel, .markdown-body .mermaid svg foreignObject .label");
+      const foreignObject = label?.closest("foreignObject");
+      const paragraph = label?.querySelector("p") || (label?.tagName === "P" ? label : null);
       const labelStyle = label ? getComputedStyle(label) : null;
       const paragraphStyle = paragraph ? getComputedStyle(paragraph) : null;
       return {
