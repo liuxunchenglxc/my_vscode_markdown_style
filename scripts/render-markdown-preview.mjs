@@ -354,7 +354,7 @@ async function main() {
       return { light, dark };
     });
 
-    if (markerReport.light !== "rgb(82, 82, 82)" || markerReport.dark !== "rgb(205, 205, 205)") {
+    if (markerReport.light !== "rgba(82, 82, 82, 0.42)" || markerReport.dark !== "rgba(205, 205, 205, 0.48)") {
       throw new Error("Editor-selection marker colors are not grayscale: " + JSON.stringify(markerReport));
     }
 
