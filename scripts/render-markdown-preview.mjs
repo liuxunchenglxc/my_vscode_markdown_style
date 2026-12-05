@@ -1039,7 +1039,7 @@ async function main() {
       });
     }
 
-const shikiHeading = page.locator(".markdown-body h2").filter({ hasText: "6.10 更多 Shiki 标记" }).first();
+const shikiHeading = page.locator(".markdown-body h2").filter({ hasText: "6.12 更多 Shiki 标记" }).first();
     if (!(await shikiHeading.count())) throw new Error("Shiki annotation showcase heading not found.");
     await shikiHeading.evaluate((element) => {
       window.scrollTo({
@@ -1291,7 +1291,7 @@ const shikiHeading = page.locator(".markdown-body h2").filter({ hasText: "6.10 �
       animations: "disabled",
     });
 
-const darkShikiHeading = darkPage.locator(".markdown-body h2").filter({ hasText: "6.10 更多 Shiki 标记" }).first();
+const darkShikiHeading = darkPage.locator(".markdown-body h2").filter({ hasText: "6.12 更多 Shiki 标记" }).first();
     if (!(await darkShikiHeading.count())) throw new Error("Dark Shiki annotation showcase heading not found.");
     await darkShikiHeading.evaluate((element) => {
       window.scrollTo({
