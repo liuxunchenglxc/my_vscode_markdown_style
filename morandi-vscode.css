@@ -571,7 +571,7 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
 }
 
 .markdown-body table.frontmatter th {
-  color: #758078 !important;
+  color: #66736A !important;
   font-weight: 600;
   white-space: nowrap;
 }
