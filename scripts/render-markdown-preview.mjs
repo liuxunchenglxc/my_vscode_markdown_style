@@ -1041,12 +1041,12 @@ const shikiHeading = page.locator(".markdown-body h2").filter({ hasText: "6.10 �
     });
 
     const calloutScreenshotSections = [
-      ["6.11 GitHub 与自定义提示类型", "callouts-github.png"],
-      ["6.12 Obsidian 信息与工作流类型", "callouts-core.png"],
-      ["6.13 问题、失败与危险类型", "callouts-status.png"],
-      ["6.14 类型别名（第一组）", "callouts-aliases-1.png"],
-      ["6.15 类型别名（第二组）", "callouts-aliases-2.png"],
-      ["6.16 嵌套、折叠与回退", "callouts-advanced.png"],
+      ["6.13 GitHub 与自定义提示类型", "callouts-github.png"],
+      ["6.14 Obsidian 信息与工作流类型", "callouts-core.png"],
+      ["6.15 问题、失败与危险类型", "callouts-status.png"],
+      ["6.16 类型别名（第一组）", "callouts-aliases-1.png"],
+      ["6.17 类型别名（第二组）", "callouts-aliases-2.png"],
+      ["6.18 嵌套、折叠与回退", "callouts-advanced.png"],
     ];
 
     for (const [headingText, filename] of calloutScreenshotSections) {
@@ -1064,20 +1064,6 @@ const shikiHeading = page.locator(".markdown-body h2").filter({ hasText: "6.10 �
         animations: "disabled",
       });
     }
-
-        const calloutHeading = page.locator(".markdown-body h2").filter({ hasText: "6.11 行内重点与提示框" }).first();
-    if (!(await calloutHeading.count())) throw new Error("Callout showcase heading not found.");
-    await calloutHeading.evaluate((element) => {
-      window.scrollTo({
-        top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - 18),
-        behavior: "instant",
-      });
-    });
-    await page.screenshot({
-      path: join(screenshotsDir, "callouts.png"),
-      fullPage: false,
-      animations: "disabled",
-    });
 
     // Simulate VS Code's current-line marker wrapper to verify its theme-aware grayscale CSS.
     await page.addStyleTag({
@@ -1327,19 +1313,30 @@ const darkShikiHeading = darkPage.locator(".markdown-body h2").filter({ hasText:
       });
     }
 
-        const darkCalloutHeading = darkPage.locator(".markdown-body h2").filter({ hasText: "6.11 行内重点与提示框" }).first();
-    if (!(await darkCalloutHeading.count())) throw new Error("Dark callout showcase heading not found.");
-    await darkCalloutHeading.evaluate((element) => {
-      window.scrollTo({
-        top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - 18),
-        behavior: "instant",
+        const darkCalloutScreenshotSections = [
+      ["6.13 GitHub 与自定义提示类型", "callouts-github-dark.png"],
+      ["6.14 Obsidian 信息与工作流类型", "callouts-core-dark.png"],
+      ["6.15 问题、失败与危险类型", "callouts-status-dark.png"],
+      ["6.16 类型别名（第一组）", "callouts-aliases-1-dark.png"],
+      ["6.17 类型别名（第二组）", "callouts-aliases-2-dark.png"],
+      ["6.18 嵌套、折叠与回退", "callouts-advanced-dark.png"],
+    ];
+
+    for (const [headingText, filename] of darkCalloutScreenshotSections) {
+      const heading = darkPage.locator(".markdown-body h2").filter({ hasText: headingText }).first();
+      if (!(await heading.count())) throw new Error("Dark callout screenshot heading not found: " + headingText);
+      await heading.evaluate((element) => {
+        window.scrollTo({
+          top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - 18),
+          behavior: "instant",
+        });
       });
-    });
-    await darkPage.screenshot({
-      path: join(screenshotsDir, "callouts-dark.png"),
-      fullPage: false,
-      animations: "disabled",
-    });
+      await darkPage.screenshot({
+        path: join(screenshotsDir, filename),
+        fullPage: false,
+        animations: "disabled",
+      });
+    }
 
     const darkScreenshotSections = [
       ["06. Code Highlighting", "code-blocks-dark.png"],
