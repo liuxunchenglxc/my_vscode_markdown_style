@@ -429,8 +429,8 @@ body.vscode-body .markdown-body {
 .markdown-body table {
   display: table;
   width: 100%;
+  table-layout: fixed;
   margin: 1.8rem 0;
-  overflow: auto;
   border-spacing: 0;
   border-collapse: collapse;
   border: 1px solid var(--mg-table-border);
@@ -559,10 +559,6 @@ body.vscode-body .markdown-body {
   .markdown-body h2 { font-size: 1.55rem; }
   .markdown-body h3 { font-size: 1.32rem; }
 
-  .markdown-body table {
-    display: block;
-    overflow-x: auto;
-  }
 }
 
 /* Keep the same paper palette when exporting/printing to PDF. */
