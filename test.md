@@ -236,36 +236,6 @@ SupercalifragilisticexpialidociousAndExtremelyLongUnbrokenTextForTestingOverflow
 
 # 06. Code Highlighting — 代码高亮
 
-！问题：参考 Astro Paper 的 Shiki 代码标注功能，使用 `[!code highlight:3]`、`[!code ++]`、`[!code --]` 等标记；示例还包含 `file=src/styles/typography.css` 文件名元数据。浏览器渲染需要完整支持这些标记。如果不再使用 highlight.js，请移除依赖及无用的自动检测功能。
-
-```css file=src/styles/typography.css
-@plugin "@tailwindcss/typography";
-
-@layer base {
-  /* other classes */
-
-  /* Katex text color */
-  /* [!code highlight:3] */
-  .prose .katex-display {
-    @apply text-foreground;
-  }
-
-  /* 额外添加这三行 */
-  .app-prose .katex-display { /* [!code ++] */
-    @apply text-foreground; /* [!code ++] */
-  } /* [!code ++] */
-
-  /* ===== Code Blocks & Syntax Highlighting ===== */
-  /* other classes */
-}
-```
-
-你会发现`/* [!code highlight:3] */`、`/* [!code ++] */`这样的内容都得到了有效的显示。
-
-当然，如果压根没有用highlight.js，请移除它。移除任何你自己以为的但其实不必要的未使用的组件。
-
-！解决：浏览器渲染已切换为 **Shiki 4.6.0**，并采用 Astro Paper 使用的 **@shikijs/transformers 4.6.0**。已启用 `transformerNotationHighlight`、`transformerNotationDiff({ matchAlgorithm: "v3" })` 和 `transformerNotationWordHighlight`，支持 `[!code highlight]` / `[!code highlight:3]`、`[!code ++]` / `[!code --]` 以及 `[!code word:...]`；带有 `file=...` 的围栏会生成独立文件名栏。Shiki 使用 `min-light` / `night-owl` 双主题，CSS 通过 `--shiki-light` / `--shiki-dark` 切换浅色/暗色 token 颜色。项目不再安装或调用 highlight.js，旧的 `auto` 自动检测示例也已移除。两份 CSS 中仍保留 `.hljs-*` 选择器，它们用于 VS Code 原生 Markdown Preview 输出的 token 类，与浏览器端 Shiki 运行时无关。
-
 ## 6.1 Python
 
 ```python
@@ -587,10 +557,6 @@ $$
 ---
 
 # 08. Mermaid — 流程图
-
-！问题：现在 VS Code 渲染的流程图里面的文字偏上，是没有居中好，还是。。。CSS 被干扰了？
-
-！解决：已核对 Mermaid 自身的节点标签布局：它先测量 `foreignObject` 内部 HTML `div` 的自然尺寸，再通过 SVG `translate(-width/2, -height/2)` 将标签框居中。因此不能对 `foreignObject > div` 或 `.nodeLabel` 强制设置 `height: 100%`，否则会反过来影响 Mermaid 的 `getBoundingClientRect()` 测量并放大整个图表。现在移除这些 Flex/百分比高度覆盖，恢复 Mermaid 的自然尺寸与原生垂直居中；仅保留 14px 字号、1.2 行高、0 段落边距和水平文本居中。Actions 会同时检查标签中心偏差、foreignObject 高度及 SVG 总高度，确保文本对齐且图表不再膨胀。
 
 ## 8.1 普通流程图
 
