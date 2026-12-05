@@ -17,6 +17,7 @@ const require = createRequire(import.meta.url);
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const markdownPath = join(rootDir, "test.md");
 const stylesheetPath = join(rootDir, "morandi-vscode.css");
+const darkStylesheetPath = join(rootDir, "morandi-dark-vscode.css");
 const outputDir = join(rootDir, "preview-output");
 const assetsDir = join(outputDir, "assets");
 const screenshotsDir = join(outputDir, "screenshots");
@@ -40,8 +41,22 @@ function extractFrontmatter(source) {
   const titleMatch = match[1].match(/^title:\s*(.+)$/m);
   const title = titleMatch?.[1]?.trim().replace(/^["']|["']$/g, "") || "Markdown Preview";
 
+  const rows = match[1]
+    .split(/\r?\n/)
+    .map((line) => line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/))
+    .filter(Boolean)
+    .map((entry) => {
+      const key = escapeHtml(entry[1]);
+      const rawValue = entry[2].trim().replace(/^["']|["']$/g, "");
+      return "<tr><th>" + key + "</th><td>" + escapeHtml(rawValue) + "</td></tr>";
+    })
+    .join("");
+
   return {
-    frontmatter: '<pre class="frontmatter"><code>' + escapeHtml(match[1]) + "</code></pre>\n",
+    // Match VS Code's current native frontmatter DOM: table.frontmatter > tbody > tr > th + td.
+    frontmatter: rows
+      ? '<table class="frontmatter" title="Frontmatter"><tbody>' + rows + "</tbody></table>\\n"
+      : "",
     markdown: source.slice(match[0].length),
     title,
   };
@@ -125,6 +140,7 @@ async function main() {
   const mermaidDist = dirname(require.resolve("mermaid"));
 
   await copyFile(stylesheetPath, join(assetsDir, "morandi-vscode.css"));
+  await copyFile(darkStylesheetPath, join(assetsDir, "morandi-dark-vscode.css"));
   await copyFile(join(katexDist, "katex.min.css"), join(assetsDir, "katex.min.css"));
   await cp(join(katexDist, "fonts"), join(assetsDir, "fonts"), { recursive: true });
   await copyFile(join(mermaidDist, "mermaid.min.js"), join(assetsDir, "mermaid.min.js"));
@@ -171,8 +187,14 @@ async function main() {
   ].join("\n");
 
   const htmlPath = join(outputDir, "test-preview.html");
+  const darkHtmlPath = join(outputDir, "test-preview-dark.html");
   const pdfPath = join(outputDir, "test-preview.pdf");
+  const darkPdfPath = join(outputDir, "test-preview-dark.pdf");
+  const darkHtml = html
+    .replace("./assets/morandi-vscode.css", "./assets/morandi-dark-vscode.css")
+    .replace('<body class="vscode-body"', '<body class="vscode-body vscode-dark"');
   await writeFile(htmlPath, html, "utf8");
+  await writeFile(darkHtmlPath, darkHtml, "utf8");
 
   const browser = await chromium.launch({
     headless: true,
