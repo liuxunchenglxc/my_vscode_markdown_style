@@ -10,7 +10,12 @@ import mark from "markdown-it-mark";
 import taskLists from "markdown-it-task-lists";
 import texmath from "markdown-it-texmath";
 import katex from "katex";
-import hljs from "highlight.js";
+import { codeToHtml } from "shiki";
+import {
+  transformerNotationDiff,
+  transformerNotationHighlight,
+  transformerNotationWordHighlight,
+} from "@shikijs/transformers";
 import { chromium } from "playwright";
 
 const require = createRequire(import.meta.url);
@@ -62,42 +67,97 @@ function extractFrontmatter(source) {
   };
 }
 
-function highlightFence(tokens, index) {
-  const token = tokens[index];
-  const language = (token.info || "").trim().split(/\s+/)[0].toLowerCase();
+const SHIKI_THEMES = {
+  light: "min-light",
+  dark: "night-owl",
+};
+
+function parseFenceInfo(info) {
+  const trimmed = (info || "").trim();
+  const language = trimmed.split(/\s+/)[0]?.toLowerCase() || "text";
+  const fileMatch = trimmed.match(/(?:^|\s)file=(?:"([^"]+)"|'([^']+)'|([^\s]+))/);
+  const filename = fileMatch?.[1] || fileMatch?.[2] || fileMatch?.[3] || "";
+  const safeLanguage = /^[a-z0-9_+.-]+$/i.test(language) ? language : "text";
+  return { language: safeLanguage, filename };
+}
+
+function createShikiTransformers() {
+  return [
+    transformerNotationHighlight(),
+    transformerNotationDiff({ matchAlgorithm: "v3" }),
+    transformerNotationWordHighlight(),
+    {
+      name: "strip-visible-shiki-notation-comments",
+      enforce: "post",
+      postprocess(html) {
+        // Some grammars (notably CSS block comments) retain the annotation
+        // comment after the notation transformer has already applied its class.
+        // Remove only supported Shiki control markers, preserving normal comments.
+        return html.replace(
+          /(?:\/\*\s*\[!code\s+(?:highlight(?::\d+)?|\+\+|--|word:[^\]]+)\]\s*\*\/|\/\/\s*\[!code\s+(?:highlight(?::\d+)?|\+\+|--|word:[^\]]+)\])/g,
+          "",
+        );
+      },
+    },
+  ];
+}
+
+async function renderCodeFence(token) {
+  const { language, filename } = parseFenceInfo(token.info);
 
   if (language === "mermaid") {
     const source = escapeHtml(token.content.replace(/\n+$/, "").trimStart());
     return '<pre style="all: unset;"><div class="mermaid">' + source + "</div></pre>\n";
   }
 
-  if (language === "auto") {
-    const detected = hljs.highlightAuto(token.content, [
-      "bash", "css", "javascript", "json", "python", "sql", "typescript", "xml", "yaml",
-    ]);
-    if (detected.language) {
-      const detectedLanguage = detected.language.replace(/[^a-z0-9_-]/gi, "");
-      return '<pre><code class="hljs language-' + detectedLanguage +
-        '" data-highlight="auto" data-detected-language="' + detectedLanguage + '">' +
-        detected.value + "</code></pre>\n";
-    }
-
-    return '<pre><code data-highlight="auto">' + escapeHtml(token.content) + "</code></pre>\n";
+  let highlighted;
+  try {
+    highlighted = await codeToHtml(token.content, {
+      lang: language,
+      themes: SHIKI_THEMES,
+      defaultColor: false,
+      transformers: createShikiTransformers(),
+    });
+  } catch (error) {
+    console.warn("Shiki language '" + language + "' is unavailable; rendering as plain text.", error.message);
+    highlighted = await codeToHtml(token.content, {
+      lang: "text",
+      themes: SHIKI_THEMES,
+      defaultColor: false,
+      transformers: createShikiTransformers(),
+    });
   }
 
-  const safeLanguage = language.replace(/[^a-z0-9_-]/g, "");
-  const isSupported = Boolean(language && hljs.getLanguage(language));
-  const highlighted = isSupported
-    ? hljs.highlight(token.content, {
-        language,
-        ignoreIllegals: true,
-      }).value
-    : escapeHtml(token.content);
+  if (!filename) return highlighted + "\n";
 
-  const languageClass = isSupported
-    ? ' class="hljs language-' + safeLanguage + '"'
-    : (safeLanguage ? ' class="language-' + safeLanguage + '"' : "");
-  return "<pre><code" + languageClass + ">" + highlighted + "</code></pre>\n";
+  return [
+    '<figure class="code-frame" data-language="' + escapeHtml(language) + '">',
+    '  <figcaption class="code-frame-header">',
+    '    <span class="code-frame-filename">' + escapeHtml(filename) + "</span>",
+    '    <span class="code-frame-language">' + escapeHtml(language) + "</span>",
+    "  </figcaption>",
+    highlighted,
+    "</figure>",
+    "",
+  ].join("\n");
+}
+
+async function renderFencedCodeBlocks(tokens) {
+  let converted = 0;
+  for (const token of tokens) {
+    if (token.type !== "fence") continue;
+
+    token.type = "html_block";
+    token.tag = "";
+    token.nesting = 0;
+    token.content = await renderCodeFence(token);
+    token.info = "";
+    token.markup = "";
+    token.children = null;
+    token.block = true;
+    converted += 1;
+  }
+  return { converted };
 }
 
 function getHeadingText(inlineToken) {
@@ -284,15 +344,15 @@ async function main() {
       },
     });
 
-  md.renderer.rules.fence = highlightFence;
-
   const environment = {};
   const tokens = md.parse(markdown, environment);
   const tocReport = renderTableOfContents(tokens);
   const calloutReport = transformCallouts(tokens, md, environment);
+  const codeReport = await renderFencedCodeBlocks(tokens);
   const articleHtml = md.renderer.render(tokens, md.options, environment);
   console.log("Generated custom TOC: " + JSON.stringify(tocReport));
   console.log("Generated callouts: " + JSON.stringify(calloutReport));
+  console.log("Generated Shiki code blocks: " + JSON.stringify(codeReport));
 
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(assetsDir, { recursive: true });
@@ -471,18 +531,38 @@ async function main() {
     console.log("Custom [TOC] rendering check passed: " + JSON.stringify(tocReport));
 
     const markdownFeatureReport = await page.evaluate(() => {
-      const codeBlocks = Array.from(document.querySelectorAll(".markdown-body pre > code"));
-      const autoBlock = document.querySelector('.markdown-body code[data-highlight="auto"]');
+      const shikiBlocks = Array.from(document.querySelectorAll(".markdown-body pre.shiki"));
+      const codeLines = Array.from(document.querySelectorAll(".markdown-body pre.shiki .line"));
+      const highlightedLines = document.querySelectorAll(".markdown-body pre.shiki .line.highlighted").length;
+      const addedLines = document.querySelectorAll(".markdown-body pre.shiki .line.diff.add").length;
+      const removedLines = document.querySelectorAll(".markdown-body pre.shiki .line.diff.remove").length;
+      const highlightedWords = document.querySelectorAll(".markdown-body pre.shiki .highlighted-word").length;
+      const tokenCount = document.querySelectorAll('.markdown-body pre.shiki span[style*="--shiki-light"]').length;
+      const filename = document.querySelector(".markdown-body .code-frame-filename")?.textContent.trim() || "";
+      const leakedBlocks = shikiBlocks
+        .filter((block) => block.textContent.includes("[!code"))
+        .map((block) => ({
+          language: block.getAttribute("data-language") || block.querySelector("code")?.className || "",
+          markerLines: block.textContent.split("\\n").filter((line) => line.includes("[!code")),
+          text: block.textContent.slice(0, 900),
+        }));
+      const markerLeaks = leakedBlocks.length > 0;
       const highlightMark = document.querySelectorAll(".markdown-body mark").length;
       const callouts = Array.from(document.querySelectorAll(".markdown-body blockquote.mg-callout"));
       const types = callouts.map((item) =>
         Array.from(item.classList).find((name) => name.startsWith("mg-callout-") && name !== "mg-callout"),
       );
       return {
-        codeBlocks: codeBlocks.length,
-        highlightedBlocks: codeBlocks.filter((code) => code.classList.contains("hljs")).length,
-        syntaxTokens: document.querySelectorAll(".markdown-body pre code .hljs-keyword, .markdown-body pre code .hljs-string, .markdown-body pre code .hljs-title").length,
-        autoDetectedLanguage: autoBlock?.getAttribute("data-detected-language") || "",
+        shikiBlocks: shikiBlocks.length,
+        codeLines: codeLines.length,
+        tokenCount,
+        highlightedLines,
+        addedLines,
+        removedLines,
+        highlightedWords,
+        filename,
+        markerLeaks,
+        leakedBlocks,
         highlightMark,
         calloutCount: callouts.length,
         calloutTypes: types,
@@ -491,10 +571,14 @@ async function main() {
     });
 
     if (
-      markdownFeatureReport.codeBlocks < 10 ||
-      markdownFeatureReport.highlightedBlocks < 9 ||
-      markdownFeatureReport.syntaxTokens < 20 ||
-      !markdownFeatureReport.autoDetectedLanguage ||
+      markdownFeatureReport.shikiBlocks < 10 ||
+      markdownFeatureReport.tokenCount < 40 ||
+      markdownFeatureReport.highlightedLines < 3 ||
+      markdownFeatureReport.addedLines < 3 ||
+      markdownFeatureReport.removedLines < 1 ||
+      markdownFeatureReport.highlightedWords < 1 ||
+      markdownFeatureReport.filename !== "src/styles/typography.css" ||
+      markdownFeatureReport.markerLeaks ||
       markdownFeatureReport.highlightMark < 2 ||
       markdownFeatureReport.calloutCount !== 3 ||
       !markdownFeatureReport.calloutTypes.includes("mg-callout-highlight") ||
@@ -502,9 +586,9 @@ async function main() {
       !markdownFeatureReport.calloutTypes.includes("mg-callout-tip") ||
       markdownFeatureReport.highlightCalloutBackground === "rgba(0, 0, 0, 0)"
     ) {
-      throw new Error("Markdown highlighting / callout checks failed: " + JSON.stringify(markdownFeatureReport));
+      throw new Error("Shiki annotations / callout checks failed: " + JSON.stringify(markdownFeatureReport));
     }
-    console.log("Markdown highlighting / callout checks passed: " + JSON.stringify(markdownFeatureReport));
+    console.log("Shiki annotations / callout checks passed: " + JSON.stringify(markdownFeatureReport));
 
     const lightMermaidPalette = await page.evaluate(() => {
       const rootStyle = getComputedStyle(document.documentElement);
@@ -541,6 +625,23 @@ async function main() {
       const paragraph = label?.querySelector("p") || (label?.tagName === "P" ? label : null);
       const labelStyle = label ? getComputedStyle(label) : null;
       const paragraphStyle = paragraph ? getComputedStyle(paragraph) : null;
+      const foreignObjectContainer = foreignObject?.querySelector(":scope > div");
+      const containerStyle = foreignObjectContainer ? getComputedStyle(foreignObjectContainer) : null;
+      const centerOffsets = Array.from(document.querySelectorAll(".markdown-body .mermaid svg g.node foreignObject .nodeLabel, .markdown-body .mermaid svg g.node foreignObject .label"))
+        .map((nodeLabel) => {
+          const outer = nodeLabel.closest("foreignObject");
+          const range = document.createRange();
+          range.selectNodeContents(nodeLabel);
+          const textRect = range.getBoundingClientRect();
+          const outerRect = outer?.getBoundingClientRect();
+          if (!outerRect || !textRect.height) return null;
+          return Math.abs((textRect.top + textRect.height / 2) - (outerRect.top + outerRect.height / 2));
+        })
+        .filter((value) => Number.isFinite(value));
+      const foreignObjectHeights = Array.from(document.querySelectorAll(".markdown-body .mermaid svg foreignObject"))
+        .map((element) => element.getBoundingClientRect().height);
+      const svgHeights = Array.from(document.querySelectorAll(".markdown-body .mermaid svg"))
+        .map((element) => element.getBoundingClientRect().height);
       return {
         configuredFontSize: rootStyle.getPropertyValue("--vscode-font-size").trim(),
         labelFontSize: labelStyle?.fontSize || "",
@@ -549,6 +650,9 @@ async function main() {
         paragraphMarginTop: paragraphStyle?.marginTop || "",
         paragraphMarginBottom: paragraphStyle?.marginBottom || "",
         foreignObjectOverflow: foreignObject ? getComputedStyle(foreignObject).overflow : "",
+        maxVerticalCenterOffset: centerOffsets.length ? Math.max(...centerOffsets) : null,
+        maxForeignObjectHeight: foreignObjectHeights.length ? Math.max(...foreignObjectHeights) : null,
+        maxSvgHeight: svgHeights.length ? Math.max(...svgHeights) : null,
         labelCount: document.querySelectorAll(".markdown-body .mermaid svg foreignObject .nodeLabel, .markdown-body .mermaid svg foreignObject .label").length,
       };
     });
@@ -561,6 +665,12 @@ async function main() {
       mermaidTypography.paragraphMarginTop !== "0px" ||
       mermaidTypography.paragraphMarginBottom !== "0px" ||
       mermaidTypography.foreignObjectOverflow !== "visible" ||
+      mermaidTypography.maxVerticalCenterOffset === null ||
+      mermaidTypography.maxVerticalCenterOffset > 4 ||
+      mermaidTypography.maxForeignObjectHeight === null ||
+      mermaidTypography.maxForeignObjectHeight > 120 ||
+      mermaidTypography.maxSvgHeight === null ||
+      mermaidTypography.maxSvgHeight > 2500 ||
       mermaidTypography.labelCount < 1
     ) {
       throw new Error("Mermaid typography / descender clipping checks failed: " + JSON.stringify(mermaidTypography));
@@ -608,23 +718,25 @@ async function main() {
       animations: "disabled",
     });
 
-    // Test the same code-element shape used by VS Code: language-* class, no .hljs root class.
+    // Verify Shiki supplies the browser code markup; native VS Code .hljs CSS remains separate.
     const codeBlockStyle = await page.evaluate(() => {
-      const pre = document.querySelector(".markdown-body pre:not(.mermaid)");
+      const pre = document.querySelector(".markdown-body pre.shiki");
       const code = pre?.querySelector("code");
       if (!pre || !code) {
-        throw new Error("No fenced code block was found in the rendered preview.");
+        throw new Error("No Shiki fenced code block was found in the rendered preview.");
       }
 
       const preStyle = getComputedStyle(pre);
       const codeStyle = getComputedStyle(code);
       return {
+        preClassName: pre.className,
         preBorderTopWidth: preStyle.borderTopWidth,
         preBoxShadow: preStyle.boxShadow,
+        preBackgroundColor: preStyle.backgroundColor,
         codePadding: codeStyle.padding,
         codeBorderTopWidth: codeStyle.borderTopWidth,
         codeBackgroundColor: codeStyle.backgroundColor,
-        codeClassName: code.className,
+        dualThemeTokens: pre.querySelectorAll('span[style*="--shiki-light"]').length,
       };
     });
 
@@ -633,7 +745,9 @@ async function main() {
       codeBlockStyle.preBoxShadow !== "none" ||
       codeBlockStyle.codePadding !== "0px" ||
       codeBlockStyle.codeBorderTopWidth !== "0px" ||
-      codeBlockStyle.codeBackgroundColor !== "rgba(0, 0, 0, 0)"
+      codeBlockStyle.codeBackgroundColor !== "rgba(0, 0, 0, 0)" ||
+      codeBlockStyle.preBackgroundColor !== "rgb(240, 245, 243)" ||
+      codeBlockStyle.dualThemeTokens < 10
     ) {
       throw new Error("Unexpected fenced-code frame or inner style: " + JSON.stringify(codeBlockStyle));
     }
@@ -708,7 +822,21 @@ async function main() {
       });
     }
 
-    const calloutHeading = page.locator(".markdown-body h2").filter({ hasText: "6.11 行内重点与提示框" }).first();
+const shikiHeading = page.locator(".markdown-body h2").filter({ hasText: "6.10 更多 Shiki 标记" }).first();
+    if (!(await shikiHeading.count())) throw new Error("Shiki annotation showcase heading not found.");
+    await shikiHeading.evaluate((element) => {
+      window.scrollTo({
+        top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - 18),
+        behavior: "instant",
+      });
+    });
+    await page.screenshot({
+      path: join(screenshotsDir, "shiki-annotations.png"),
+      fullPage: false,
+      animations: "disabled",
+    });
+
+        const calloutHeading = page.locator(".markdown-body h2").filter({ hasText: "6.11 行内重点与提示框" }).first();
     if (!(await calloutHeading.count())) throw new Error("Callout showcase heading not found.");
     await calloutHeading.evaluate((element) => {
       window.scrollTo({
@@ -812,7 +940,7 @@ async function main() {
       const frontmatter = document.querySelector("table.frontmatter");
       const frontmatterKey = frontmatter?.querySelector("th");
       const frontmatterValue = frontmatter?.querySelector("td");
-      const codeBlock = document.querySelector(".markdown-body pre:not(.mermaid)");
+      const codeBlock = document.querySelector(".markdown-body pre.shiki");
 
       return {
         bodyBackground: getComputedStyle(body).backgroundColor,
@@ -826,6 +954,15 @@ async function main() {
         mermaidLabelLineHeight: (() => { const el = document.querySelector(".mermaid svg foreignObject .nodeLabel, .mermaid svg foreignObject .label"); return el ? getComputedStyle(el).lineHeight : ""; })(),
         mermaidLabelParagraphMargin: (() => { const el = document.querySelector(".mermaid svg foreignObject .nodeLabel p, .mermaid svg foreignObject .label p"); return el ? getComputedStyle(el).marginTop : ""; })(),
         mermaidForeignObjectOverflow: (() => { const label = document.querySelector(".mermaid svg foreignObject .nodeLabel, .mermaid svg foreignObject .label"); const el = label?.closest("foreignObject"); return el ? getComputedStyle(el).overflow : ""; })(),
+        mermaidVerticalCenterOffset: (() => {
+          const offsets = Array.from(document.querySelectorAll(".mermaid svg g.node foreignObject .nodeLabel, .mermaid svg g.node foreignObject .label"))
+            .map((nodeLabel) => { const outer = nodeLabel.closest("foreignObject"); const range = document.createRange(); range.selectNodeContents(nodeLabel); const textRect = range.getBoundingClientRect(); const outerRect = outer?.getBoundingClientRect(); return outerRect && textRect.height ? Math.abs((textRect.top + textRect.height / 2) - (outerRect.top + outerRect.height / 2)) : null; })
+            .filter((value) => Number.isFinite(value));
+          return offsets.length ? Math.max(...offsets) : null;
+        })(),
+        mermaidMaxForeignObjectHeight: Math.max(...Array.from(document.querySelectorAll(".mermaid svg foreignObject"), (element) => element.getBoundingClientRect().height)),
+        mermaidMaxSvgHeight: Math.max(...Array.from(document.querySelectorAll(".mermaid svg"), (element) => element.getBoundingClientRect().height)),
+        mermaidMaxLabelContainerHeight: Math.max(...Array.from(document.querySelectorAll(".mermaid svg foreignObject > div"), (element) => element.getBoundingClientRect().height)),
         calloutHighlightBackground: getComputedStyle(document.querySelector(".mg-callout-highlight")).backgroundColor,
         mermaidNodeFills: Array.from(new Set(Array.from(document.querySelectorAll(".mermaid svg .node rect, .mermaid svg .node polygon, .mermaid svg .node circle, .mermaid svg .node ellipse")).map((shape) => getComputedStyle(shape).fill))),
         mermaidRectFills: Array.from(new Set(Array.from(document.querySelectorAll(".mermaid svg .node rect")).map((shape) => getComputedStyle(shape).fill))),
@@ -860,6 +997,11 @@ async function main() {
       Math.abs(parseFloat(darkStyle.mermaidLabelLineHeight) - 16.8) > 0.3 ||
       darkStyle.mermaidLabelParagraphMargin !== "0px" ||
       darkStyle.mermaidForeignObjectOverflow !== "visible" ||
+      darkStyle.mermaidVerticalCenterOffset === null ||
+      darkStyle.mermaidVerticalCenterOffset > 4 ||
+      darkStyle.mermaidMaxForeignObjectHeight > 120 ||
+      darkStyle.mermaidMaxSvgHeight > 2500 ||
+      darkStyle.mermaidMaxLabelContainerHeight > 120 ||
       darkStyle.calloutHighlightBackground !== "rgb(48, 43, 34)" ||
       !darkStyle.mermaidRectFills.includes("rgb(43, 43, 43)") ||
       !darkStyle.mermaidPolygonFills.includes("rgb(51, 47, 42)") ||
@@ -901,7 +1043,21 @@ async function main() {
       animations: "disabled",
     });
 
-    const darkCalloutHeading = darkPage.locator(".markdown-body h2").filter({ hasText: "6.11 行内重点与提示框" }).first();
+const darkShikiHeading = darkPage.locator(".markdown-body h2").filter({ hasText: "6.10 更多 Shiki 标记" }).first();
+    if (!(await darkShikiHeading.count())) throw new Error("Dark Shiki annotation showcase heading not found.");
+    await darkShikiHeading.evaluate((element) => {
+      window.scrollTo({
+        top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - 18),
+        behavior: "instant",
+      });
+    });
+    await darkPage.screenshot({
+      path: join(screenshotsDir, "shiki-annotations-dark.png"),
+      fullPage: false,
+      animations: "disabled",
+    });
+
+        const darkCalloutHeading = darkPage.locator(".markdown-body h2").filter({ hasText: "6.11 行内重点与提示框" }).first();
     if (!(await darkCalloutHeading.count())) throw new Error("Dark callout showcase heading not found.");
     await darkCalloutHeading.evaluate((element) => {
       window.scrollTo({

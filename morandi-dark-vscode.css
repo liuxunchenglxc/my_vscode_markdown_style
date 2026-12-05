@@ -894,3 +894,146 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
   box-shadow: inset 0 0 0 1px rgba(196, 165, 116, 0.14);
 }
 .markdown-body blockquote.mg-callout-highlight::before { color: #D7BE92; }
+
+
+/* Shiki dual-theme code blocks (Astro Paper / @shikijs/transformers notation output). */
+.markdown-body pre.shiki {
+  margin: 1.25rem 0 1.5rem;
+  padding: 1.15rem 0 !important;
+  overflow: auto;
+  color: var(--mg-code-text) !important;
+  background: var(--mg-code-bg) !important;
+  border: 0 !important;
+  border-radius: 10px;
+  box-shadow: none !important;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+.markdown-body pre.shiki code {
+  display: block;
+  padding: 0 !important;
+  color: var(--mg-code-text) !important;
+  background: transparent !important;
+  border: 0 !important;
+  font-family: var(--mg-font-mono) !important;
+  font-size: 0.88rem !important;
+  line-height: 1.65 !important;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.markdown-body pre.shiki code .line {
+  display: block;
+  min-height: 1.65em;
+  padding: 0 1.1rem;
+}
+
+.markdown-body pre.shiki code span[style*="--shiki-light"] {
+  color: var(--shiki-light, var(--mg-code-text)) !important;
+}
+
+body.vscode-dark .markdown-body pre.shiki code span[style*="--shiki-dark"] {
+  color: var(--shiki-dark, var(--mg-code-text)) !important;
+}
+
+.markdown-body pre.shiki .line.highlighted {
+  background: rgba(233, 163, 177, 0.13);
+  box-shadow: inset 3px 0 #C88D9B;
+}
+
+.markdown-body pre.shiki .line.diff.add {
+  background: rgba(137, 161, 141, 0.16);
+  box-shadow: inset 3px 0 #89A18D;
+}
+
+.markdown-body pre.shiki .line.diff.remove {
+  background: rgba(191, 137, 133, 0.14);
+  box-shadow: inset 3px 0 #BF8985;
+  text-decoration: line-through;
+  text-decoration-color: rgba(191, 137, 133, 0.75);
+}
+
+.markdown-body pre.shiki .highlighted-word {
+  padding: 0 0.08em;
+  color: #F0DBB4 !important;
+  background: #574A37;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(196, 165, 116, 0.32);
+}
+
+/* A file= fence meta value becomes a compact filename title bar. */
+.markdown-body .code-frame {
+  margin: 1.25rem 0 1.5rem;
+  overflow: hidden;
+  background: var(--mg-code-bg);
+  border: 1px solid var(--mg-table-border);
+  border-radius: 10px;
+}
+
+.markdown-body .code-frame-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0.9rem;
+  color: var(--mg-muted);
+  background: var(--mg-table-head);
+  border-bottom: 1px solid var(--mg-table-border);
+  font-family: var(--mg-font-mono);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.markdown-body .code-frame-filename {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.markdown-body .code-frame-language {
+  flex: 0 0 auto;
+  color: var(--mg-h2);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.markdown-body .code-frame > pre.shiki {
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0;
+}
+
+
+/* Preserve Mermaid's intrinsic foreignObject measurement.
+   Mermaid measures the inner div's natural bounding box, then centers that box with
+   an SVG translate(-width/2, -height/2). Do not force 100% heights or flex sizing here:
+   those rules feed back into getBoundingClientRect() and inflate the node geometry. */
+.markdown-body .mermaid svg foreignObject > div {
+  box-sizing: border-box;
+  width: 100%;
+  text-align: center !important;
+}
+
+.markdown-body .mermaid svg foreignObject .nodeLabel,
+.markdown-body .mermaid svg foreignObject .label {
+  box-sizing: border-box;
+  max-width: 100%;
+  text-align: center !important;
+}
+
+.markdown-body .mermaid svg foreignObject .nodeLabel p,
+.markdown-body .mermaid svg foreignObject .label p {
+  display: block !important;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: center !important;
+}
