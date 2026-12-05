@@ -42,6 +42,31 @@
   --mg-content-width: 860px;
   --mg-font-size: 16px;
   --mg-line-height: 1.8;
+
+  /* Mermaid Markdown Features reads these theme variables from :root. */
+  --vscode-editor-background: #FBFDFB !important;
+  --vscode-editor-foreground: #403C3C !important;
+  --vscode-foreground: #403C3C !important;
+  --vscode-charts-foreground: #403C3C !important;
+  --vscode-chart-line: #A4B2A7 !important;
+  --vscode-charts-lines: #A4B2A7 !important;
+  --vscode-editorWidget-background: #EAF0EB !important;
+  --vscode-editorWidget-border: #8EA394 !important;
+  --vscode-focusBorder: #7A5F52 !important;
+  --vscode-input-background: #F5EBD0 !important;
+  --vscode-input-foreground: #5B5145 !important;
+  --vscode-input-border: #CBB995 !important;
+  --vscode-textBlockQuote-background: #EEEAF2 !important;
+  --vscode-textBlockQuote-border: #A89BB6 !important;
+  --vscode-chart-guide: #CCD8CF !important;
+  --vscode-charts-blue: #6F7F88 !important;
+  --vscode-charts-green: #708B76 !important;
+  --vscode-charts-orange: #AA8669 !important;
+  --vscode-charts-red: #BB7E83 !important;
+  --vscode-charts-purple: #877B99 !important;
+  --vscode-charts-yellow: #A38C60 !important;
+  --vscode-font-family: "Alibaba PuHuiTi 3.0", "阿里巴巴普惠体 3.0", "Noto Sans CJK SC", sans-serif !important;
+  --vscode-font-size: 16px !important;
 }
 
 /* VS Code's Markdown preview uses body.vscode-body and .markdown-body. */
@@ -499,50 +524,165 @@ body.vscode-high-contrast.showEditorSelection li.code-line:hover::before {
   font-size: 0.9rem;
 }
 
-.markdown-body .md-toc,
-.markdown-body .table-of-contents,
-.markdown-body .toc {
-  margin: 1.25rem 0;
-  padding: 1rem 1.25rem;
+/* Browser-generated [TOC], styled separately from its generated HTML structure. */
+.markdown-body .md-toc {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 1.25rem 0 1.8rem;
+  padding: 1rem 1.25rem 1.15rem;
   background: #F8F9F7;
   border: 2px solid #DE7487;
-  border-radius: 14px;
-  box-shadow: 0 3px 8px rgba(64, 60, 60, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 4px 8px rgba(64, 60, 60, 0.1);
 }
 
-.markdown-body .md-toc::before,
-.markdown-body .table-of-contents::before,
-.markdown-body .toc::before {
+.markdown-body .md-toc::before {
   display: block;
-  margin-bottom: 0.55rem;
+  width: 100%;
+  margin-bottom: 0.65rem;
   color: var(--mg-h1);
   content: "目录  CONTENT";
-  font-size: 1.2rem;
+  font-size: 1.45rem;
   font-weight: 700;
+  line-height: 1.5;
   text-align: center;
 }
 
-.markdown-body .md-toc ul,
-.markdown-body .table-of-contents ul,
-.markdown-body .toc ul {
-  margin: 0;
-  padding-left: 1.2rem;
+.markdown-body .md-toc-content,
+.markdown-body .md-toc-content ul {
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
 }
 
-.markdown-body .md-toc li,
-.markdown-body .table-of-contents li,
-.markdown-body .toc li {
-  margin: 0.25rem 0;
-  line-height: 1.7;
+.markdown-body .md-toc-content li {
+  margin: 0.25rem 0 !important;
+  padding: 0 !important;
+  line-height: 1.8 !important;
+  list-style: none !important;
 }
+
+.markdown-body .md-toc-content a {
+  display: inline-block;
+  max-width: 100%;
+  color: var(--mg-h2);
+  border: 0 !important;
+  text-decoration: none !important;
+  text-underline-offset: 3px;
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.markdown-body .md-toc-content > li > a {
+  padding-left: 0 !important;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.markdown-body .md-toc-content > li > ul > li > a {
+  padding-left: 1rem !important;
+  color: #8A7A6F;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.markdown-body .md-toc-content > li > ul > li > ul > li > a {
+  padding-left: 2rem !important;
+  color: #7A6F89;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.markdown-body .md-toc-content li ul li ul li ul li a {
+  padding-left: 3rem !important;
+  color: #6F7F88;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.markdown-body .md-toc-content a:hover {
+  color: var(--mg-link-hover);
+  text-decoration: underline !important;
+  transform: translateX(2px);
+}
+
+.markdown-body .md-toc-content a:focus-visible {
+  outline: 2px solid rgba(222, 116, 135, 0.5);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* VS Code Mermaid DOM: pre[style="all: unset"] > .mermaid,
+   then .mermaid-wrapper > .mermaid-content > .mermaid. */
+.markdown-body pre[style*="all: unset"] {
+  display: block !important;
+  width: 100% !important;
+  margin: 1.2rem 0 1.5rem !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  color: inherit !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.markdown-body .mermaid-wrapper {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 1rem;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+.markdown-body .mermaid-content {
+  transform-origin: 0 0;
+}
+
+.markdown-body .mermaid svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+/* Semantic Mermaid node colors, independent of Mermaid's theme-variable defaults.
+   VS Code and the browser preview both produce the same SVG shape structure. */
+.markdown-body .mermaid svg .node rect {
+  fill: #EAF0EB !important;
+  stroke: #8EA394 !important;
+  stroke-width: 1.5px !important;
+}
+
+.markdown-body .mermaid svg .node polygon {
+  fill: #F5EBD0 !important;
+  stroke: #CBB995 !important;
+  stroke-width: 1.5px !important;
+}
+
+.markdown-body .mermaid svg .node circle,
+.markdown-body .mermaid svg .node ellipse {
+  fill: #EEEAF2 !important;
+  stroke: #A89BB6 !important;
+  stroke-width: 1.5px !important;
+}
+
+.markdown-body .mermaid svg .node .label,
+.markdown-body .mermaid svg .nodeLabel {
+  color: #403C3C !important;
+}
+
+
 
 /* VS Code 1.121+: neutral Morandi styling for its native frontmatter table. */
 .markdown-body table.frontmatter {
   display: table;
-  width: auto;
+  box-sizing: border-box;
+  width: 100%;
   max-width: 100%;
   margin: 0 0 1.5rem;
-  table-layout: auto;
+  table-layout: fixed;
   border: 1px solid #D8DED8;
   border-collapse: separate;
   border-spacing: 0;
